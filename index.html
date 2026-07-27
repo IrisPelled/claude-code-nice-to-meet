@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code, נעים להכיר — לומדה אינטראקטיבית</title>
+<meta name="description" content="לומדה אינטראקטיבית קצרה: היכרות ראשונה עם Claude Code וההגדרות שכדאי להכיר, ולאחר מכן הרחבת היכולות שלו עם MCP, סקילים, פלאגינים ותת סוכנים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&family=Heebo:wght@300;400;500;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<style>
+:root {
+  --primary:      #000000;
+  --secondary:    #FFD6EE;
+  --amber:        #5CE1E6;
+  --header-blue:  #1a295b;
+  --strong-pink:  #FF5BC0;
+  --gray:         #8E8B88;
+  --black:        #000000;
+  --white:        #FFFFFF;
+  --offwhite:     #F7F8FC;
+  --page-bg:      #F8F9FC;
+  --page-bg-alt:  var(--offwhite);
+  --glass-bg:     rgba(255,255,255,0.6);
+  --glass-border: rgba(255,255,255,0.3);
+  --glass-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --ease-out:     cubic-bezier(0.16,1,0.3,1);
+  --spring:       cubic-bezier(0.34,1.56,0.64,1);
+  --content-max:  1040px;
+  --user-border:   var(--secondary);
+  --claude-border: var(--black);
+  --info-border:   var(--gray);
+  --header-h:  96px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { direction:rtl; scroll-behavior:smooth; }
+body { font-family:'Heebo',sans-serif; color:var(--black); background:var(--page-bg); line-height:1.7; overflow-x:hidden; }
+h1,h2,h3,h4 { font-family:'Rubik',sans-serif; font-weight:800; line-height:1.3; }
+[data-lucide] { width:20px; height:20px; stroke-width:1.8; vertical-align:middle; }
+.icon-sm  { width:16px; height:16px; }
+.icon-lg  { width:28px; height:28px; }
+.icon-xl  { width:48px; height:48px; }
+.icon-primary  { color:var(--primary); }
+.icon-secondary{ color:var(--secondary); }
+.icon-muted    { color:rgba(0,0,0,0.45); }
+
+/* ===== Logo Bar ===== */
+.logo-bar {
+  width:100%; height:var(--header-h); background:var(--header-blue); padding:2px 20px;
+  display:flex; align-items:center; justify-content:center;
+  direction:ltr; z-index:500;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  position:absolute; top:0; left:0; right:0;
+}
+.app-logo-bar { position:fixed; top:0; left:0; right:0; z-index:500; background:var(--header-blue); }
+.logo-bar-center { width:calc(100% - 56px); max-width:410px; height:auto; display:block; }
+
+/* ===== Hero ===== */
+.hero {
+  position:relative; min-height:100vh;
+  display:flex; align-items:flex-end; justify-content:center;
+  overflow:hidden;
+  background:linear-gradient(135deg,#F8F9FC 0%,#F1F2FA 50%,#F8F9FC 100%);
+}
+.hero-video { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+.hero-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.45); z-index:1; }
+.hero-side-fade { position:absolute; top:0; width:20%; height:100%; z-index:2; pointer-events:none; }
+.hero-side-fade.left  { left:0;  background:linear-gradient(to right,rgba(241,242,250,1) 0%,rgba(241,242,250,0) 100%); }
+.hero-side-fade.right { right:0; background:linear-gradient(to left, rgba(241,242,250,1) 0%,rgba(241,242,250,0) 100%); }
+
+.hero-content {
+  position:absolute; z-index:3; text-align:center;
+  padding:2rem 3rem 2.5rem; max-width:640px; width:90%;
+  background:rgba(255,255,255,0.45);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-radius:20px; border:1px solid rgba(255,255,255,0.4);
+  left:50%; top:10vh; transform:translateX(-50%);
+  transition:top 1.2s cubic-bezier(0.25,1,0.5,1);
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px; padding:4px 16px;
+  background:rgba(0,0,0,0.06); color:var(--primary);
+  border-radius:50px; font-size:0.78rem; font-weight:700; margin-bottom:1rem;
+  opacity:0; transform:translateY(20px);
+}
+.hero-content h1 { margin-bottom:0.4rem; letter-spacing:0.02em; }
+.hero-title-eyebrow {
+  display:inline-block; font-size:0.6em; font-weight:700; letter-spacing:0.28em;
+  color:var(--amber); text-transform:uppercase; margin-bottom:0.6rem;
+  padding:0.35em 0.9em; border:2px solid var(--amber); border-radius:50px;
+  background:rgba(92,225,230,0.14);
+  opacity:0; transform:translateY(30px);
+}
+.hero-title-main { display:inline-block; font-size:clamp(1.9rem,4.5vw,2.9rem); font-weight:800; color:var(--strong-pink); opacity:0; transform:translateY(30px); }
+.hero-content .hero-subtitle { font-size:clamp(1.9rem,4.5vw,2.9rem); line-height:1.15; color:rgba(0,0,0,0.85); font-weight:800; margin-bottom:0.6rem; opacity:0; transform:translateY(30px); }
+.hero-content p   { font-size:clamp(0.88rem,1.8vw,1rem); color:rgba(0,0,0,0.7); margin-bottom:1.5rem; opacity:0; transform:translateY(30px); }
+.hero-btn-wrap {
+  display:inline-block; padding:5px; border-radius:54px;
+  background:linear-gradient(90deg, var(--amber), var(--strong-pink), var(--amber));
+  background-size:200% 100%;
+  animation:kineticBorder 2.4s linear infinite;
+  box-shadow:0 0 14px rgba(92,225,230,0.35), 0 0 14px rgba(255,91,192,0.25);
+  opacity:0; transform:translateY(30px);
+}
+.hero.animate .hero-btn-wrap { animation:kineticBorder 2.4s linear infinite, fadeUp 0.8s var(--ease-out) 1.1s forwards; }
+@keyframes kineticBorder { 0% { background-position:0% 50%; } 100% { background-position:200% 50%; } }
+.hero-btn {
+  display:block; padding:15px 46px;
+  background:var(--black); color:var(--white);
+  border:none; border-radius:50px;
+  font-family:'Heebo',sans-serif; font-size:1.1rem; font-weight:600;
+  cursor:pointer;
+  transition:transform 0.2s var(--spring), box-shadow 0.2s;
+}
+.hero-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,0.2); }
+
+.hero.animate .hero-badge      { animation:fadeUp 0.8s var(--ease-out) 0.3s forwards; }
+.hero.animate .hero-title-eyebrow { animation:fadeUp 0.8s var(--ease-out) 0.4s forwards; }
+.hero.animate .hero-title-main    { animation:fadeUp 0.8s var(--ease-out) 0.5s forwards; }
+.hero.animate .hero-subtitle   { animation:fadeUp 0.8s var(--ease-out) 0.7s forwards; }
+.hero.animate p                { animation:fadeUp 0.8s var(--ease-out) 0.9s forwards; }
+@keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+/* ===== App Layout ===== */
+.app { display:none; min-height:100vh; flex-direction:column; }
+.app.visible { display:flex; }
+.app-body { display:flex; align-items:flex-start; flex:1; padding-top:var(--header-h); }
+.main-content {
+  flex:1; min-width:0; padding:2rem 2rem 6rem;
+  max-width:var(--content-max); margin:0 auto; width:100%;
+}
+
+/* ===== Sidebar (step menu) ===== */
+.menu-toggle {
+  display:none; align-items:center; justify-content:center;
+  width:38px; height:38px; border-radius:50%;
+  position:absolute; top:50%; right:16px; transform:translateY(-50%);
+  border:none; background:rgba(255,255,255,0.15); color:#fff; cursor:pointer;
+  transition:background 0.2s;
+}
+.menu-toggle:hover { background:rgba(255,255,255,0.25); }
+.sidebar-backdrop { display:none; position:fixed; inset:0; top:var(--header-h); background:rgba(0,0,0,0.35); z-index:390; }
+.sidebar {
+  position:sticky; top:var(--header-h); align-self:flex-start;
+  width:250px; flex-shrink:0; height:calc(100vh - var(--header-h));
+  overflow-y:auto; overscroll-behavior:contain;
+  padding:1.75rem 1.5rem 2rem 1.25rem;
+  background:var(--header-blue); border-left:1px solid rgba(255,255,255,0.1);
+}
+.side-progress-track { position:relative; height:8px; background:rgba(255,255,255,0.12); border-radius:20px; margin-bottom:0.7rem; overflow:hidden; }
+.side-progress-fill {
+  position:absolute; top:0; right:0; left:0; height:100%; border-radius:20px;
+  background:linear-gradient(90deg,var(--amber),var(--strong-pink));
+  box-shadow:0 0 10px rgba(92,225,230,0.55), 0 0 10px rgba(255,91,192,0.4);
+  transition:width 0.5s var(--ease-out);
+}
+.side-progress-label { font-size:0.78rem; font-weight:800; letter-spacing:0.02em; color:#fff; margin-bottom:1.8rem; }
+.nav-group { margin-bottom:1.65rem; }
+.nav-group:last-child { margin-bottom:0; }
+.nav-group-label {
+  display:flex; align-items:center; gap:6px;
+  font-size:0.8rem; font-weight:800; letter-spacing:0.01em; text-transform:none;
+  color:#fff; margin-bottom:0.6rem; padding-right:2px;
+  white-space:nowrap;
+}
+.nav-group-label [data-lucide] { color:var(--amber); }
+.side-steps { display:flex; flex-direction:column; gap:6px; }
+.side-step {
+  position:relative;
+  display:flex; align-items:center; gap:10px; width:100%;
+  padding:9px 10px; border:none; border-right:3px solid transparent; border-radius:10px; background:none;
+  cursor:pointer; font-family:'Heebo',sans-serif; font-size:0.84rem;
+  color:rgba(255,255,255,0.65); text-align:right; line-height:1.3;
+  transition:background 0.18s, color 0.18s, transform 0.18s var(--spring), border-color 0.18s;
+}
+.side-step:hover { background:rgba(255,255,255,0.08); color:#fff; transform:translateX(-3px); }
+.side-step.completed { color:rgba(255,255,255,0.85); }
+.side-step.active {
+  background:rgba(255,255,255,0.13); color:#fff; font-weight:700;
+  border-right-color:var(--amber);
+  box-shadow:0 4px 16px rgba(0,0,0,0.18);
+}
+.side-step-num {
+  position:relative;
+  width:24px; height:24px; border-radius:50%; flex-shrink:0;
+  background:rgba(255,255,255,0.12); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.68rem; font-weight:700;
+  transition:background 0.15s, color 0.15s;
+}
+.side-step-num::after {
+  content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  width:4px; height:16px; border-radius:2px; background:rgba(255,255,255,0.14);
+  transition:background 0.2s;
+}
+.side-step:last-child .side-step-num::after { display:none; }
+.side-step-num [data-lucide] { width:12px; height:12px; stroke-width:3; }
+.side-step.completed .side-step-num { background:#fff; color:var(--header-blue); }
+.side-step.completed .side-step-num::after { background:var(--seg-color, rgba(255,255,255,0.3)); box-shadow:0 0 6px var(--seg-color, transparent); }
+.side-step.active    .side-step-num { background:linear-gradient(135deg, var(--amber), #35c9cf); color:var(--header-blue); box-shadow:0 0 8px rgba(92,225,230,0.6); }
+
+/* ===== Step ===== */
+.step { display:none; }
+.step.active { display:block; }
+.step-header { margin-bottom:1.75rem; padding-bottom:1.25rem; border-bottom:2px solid rgba(0,0,0,0.12); }
+.step-number { font-size:0.75rem; font-weight:700; color:var(--primary); letter-spacing:0.14em; text-transform:uppercase; }
+.step-title  { font-size:clamp(1.9rem,3.6vw,2.7rem); font-weight:800; margin:0.3rem 0; color:#000000; }
+.step-desc   { font-size:1.08rem; color:rgba(0,0,0,0.7); }
+.hl-underline {
+  position:relative; display:inline-block;
+}
+.hl-underline::after {
+  content:''; position:absolute; right:-6%; left:-6%; bottom:-0.08em; height:0.42em;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath d='M14,26 C80,8 210,6 275,18' stroke='%23FF5BC0' stroke-width='15' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='284' cy='16' r='10' fill='%23FF5BC0'/%3E%3C/svg%3E");
+  background-size:100% 100%; background-repeat:no-repeat; pointer-events:none;
+}
+.section-label { display:flex; align-items:center; gap:8px; font-size:0.72rem; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--primary); margin:2rem 0 0.6rem; }
+.section-label:first-child { margin-top:0; }
+.part-label {
+  display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:0.1em;
+  background:var(--primary); color:var(--white); padding:5px 14px; border-radius:50px; margin-bottom:0.9rem;
+}
+
+/* ===== Legend ===== */
+.legend-strip {
+  display:flex; gap:1.25rem; padding:0.7rem 1.1rem;
+  background:var(--offwhite); border-radius:10px;
+  border:1px solid rgba(0,0,0,0.1);
+  margin:0 0 1.25rem; flex-wrap:wrap;
+}
+.legend-item { display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; }
+.legend-dot  { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.legend-dot.user   { background:var(--secondary); }
+.legend-dot.claude { background:var(--claude-border); }
+.legend-dot.info   { background:var(--gray); }
+
+/* ===== Role Diagram ===== */
+.role-diagram { display:flex; flex-direction:column; align-items:center; margin:0.5rem 0 1.25rem; }
+
+/* ===== Step Cards ===== */
+.steps-list { display:flex; flex-direction:column; gap:0.65rem; margin:0.5rem 0 1.25rem; }
+.step-card {
+  display:flex; gap:0.9rem; align-items:flex-start;
+  padding:0.95rem 1.15rem; border-radius:14px;
+  border:1px solid rgba(0,0,0,0.06); background:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,0.03);
+  transition:box-shadow 0.2s, transform 0.2s var(--spring);
+}
+.step-card:hover { box-shadow:0 4px 16px rgba(0,0,0,0.07); transform:translateY(-1px); }
+.step-card.user   { border-right:3px solid var(--user-border);   background:#FFE3F4; }
+.step-card.claude { border-right:3px solid var(--claude-border); background:#ECECE9; }
+.step-card.info   { border-right:3px solid var(--amber);         background:#fff; }
+.step-type-icon { width:52px; height:52px; flex-shrink:0; object-fit:contain; }
+.step-card-body { flex:1 1 auto; min-width:0; }
+.step-who { font-size:0.95rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.3rem; }
+.step-card.user   .step-who { color:var(--black); }
+.step-card.claude .step-who { color:var(--claude-border); }
+.step-card.info   .step-who { color:var(--primary); }
+.step-card-body p  { font-size:1rem; color:#222; margin:0; }
+.step-card-body p + p { margin-top:0.4rem; }
+.step-note { font-size:0.8rem; color:var(--gray); margin-top:0.35rem; font-style:italic; }
+.optional-tag {
+  display:inline-flex; align-items:center; gap:5px;
+  background:var(--amber); color:var(--black);
+  font-size:0.72rem; font-weight:700; letter-spacing:0.03em;
+  padding:4px 12px; border-radius:50px; margin-bottom:0.5rem;
+}
+.gpt-link-btn {
+  display:inline-flex; align-items:center; gap:7px;
+  background:var(--amber); color:var(--black);
+  padding:11px 22px; border-radius:50px; font-family:'Heebo',sans-serif;
+  font-weight:700; font-size:0.88rem; text-decoration:none;
+  margin-top:0.9rem; transition:transform 0.15s var(--spring), box-shadow 0.2s;
+}
+.gpt-link-btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,0,0,0.12); }
+.gpt-link-btn [data-lucide] { width:16px; height:16px; }
+.lottie-link { display:inline-flex; align-items:center; gap:8px; margin-top:0.6rem; text-decoration:none; cursor:pointer; }
+.lottie-link .lottie-icon { width:37.4px; height:37.4px; flex-shrink:0; }
+.lottie-link span { font-size:0.78rem; color:var(--gray); text-decoration:underline; }
+.lottie-link:hover span { color:var(--black); }
+.lottie-link-group { display:flex; flex-direction:column; gap:0.4rem; margin-top:0.6rem; }
+.lottie-link-group .lottie-link { margin-top:0; }
+ul.content-list { padding-right:18px; display:flex; flex-direction:column; gap:4px; font-size:0.98rem; color:#222; margin-top:0.5rem; }
+.step-card-body ul.content-list { margin-top:0.45rem; }
+
+/* ===== Risk Gauge ===== */
+.risk-gauge-wrap { margin:0.5rem 0 1.25rem; }
+.risk-gauge { display:flex; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.12); }
+.risk-segment {
+  flex:1; min-width:0; border:none; appearance:none; cursor:pointer; padding:14px 6px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:var(--seg-color); color:#000;
+  font-family:'Heebo',sans-serif; font-size:0.7rem; font-weight:700;
+  opacity:0.6; transition:opacity 0.25s, transform 0.2s var(--spring);
+  border-left:2px solid rgba(255,255,255,0.4);
+}
+.risk-segment:last-child { border-left:none; }
+.risk-segment:hover, .risk-segment:focus-visible { opacity:0.85; }
+.risk-segment.active { opacity:1; transform:scaleY(1.1); box-shadow:inset 0 0 0 2px rgba(0,0,0,0.25); position:relative; z-index:2; }
+.risk-segment:focus-visible { outline:3px solid var(--header-blue); outline-offset:2px; }
+.risk-icon [data-lucide] { width:17px; height:17px; stroke-width:2; }
+.risk-label { white-space:nowrap; letter-spacing:0.01em; text-align:center; }
+.risk-chevron { width:14px; height:14px; stroke-width:2.5; opacity:0.6; transition:transform 0.25s var(--ease-out), opacity 0.25s; }
+.risk-segment.active .risk-chevron { transform:rotate(180deg); opacity:1; }
+
+.risk-arrow-row { display:flex; align-items:center; gap:10px; margin:0.7rem 2px 0; }
+.risk-arrow-tag { font-size:0.7rem; font-weight:700; white-space:nowrap; }
+.risk-arrow-tag.safe { color:#1d5a5c; }
+.risk-arrow-tag.danger { color:#993556; }
+.risk-arrow-svg { flex:1 1 0%; min-width:0; width:auto; height:16px; display:block; }
+
+.risk-detail {
+  margin-top:1rem; padding:1rem 1.25rem; border-radius:14px;
+  background:#fff; border:1px solid rgba(0,0,0,0.08);
+  border-right:4px solid var(--detail-color, var(--amber));
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  transition:border-color 0.25s;
+}
+.risk-detail-title { font-weight:800; font-size:1rem; margin-bottom:0.35rem; }
+.risk-detail p { font-size:0.95rem; color:#222; margin:0; }
+@media (max-width:640px) {
+  .risk-label { font-size:0.6rem; }
+  .risk-segment { padding:10px 3px; }
+}
+
+/* ===== Model Speed Dial ===== */
+.model-gauge-wrap { margin:0.5rem 0 1.25rem; }
+.model-dial { position:relative; max-width:360px; margin:0 auto; }
+.model-dial-svg { width:100%; height:auto; display:block; }
+.model-needle { transition:transform 0.7s var(--spring); transform-origin:150px 150px; }
+.model-dial-ends { display:flex; justify-content:space-between; margin-top:-0.6rem; padding:0 0.75rem; }
+.model-end-tag { display:flex; align-items:center; gap:4px; font-size:0.7rem; font-weight:700; white-space:nowrap; }
+.model-end-tag [data-lucide] { width:14px; height:14px; stroke-width:2.5; }
+.model-end-tag.fast { color:#1d5a5c; }
+.model-end-tag.power { color:#993556; }
+
+.model-picker { display:flex; gap:8px; margin-top:1.1rem; flex-wrap:wrap; justify-content:center; }
+.model-pick {
+  border:none; appearance:none; cursor:pointer; border-radius:999px; padding:9px 20px;
+  background:#fff; color:#000; font-family:'Heebo',sans-serif; font-weight:700; font-size:0.85rem;
+  box-shadow:inset 0 0 0 2px var(--pick-color); opacity:0.6;
+  transition:opacity 0.25s, transform 0.2s var(--spring), background 0.25s;
+}
+.model-pick:hover, .model-pick:focus-visible { opacity:0.85; }
+.model-pick.active { opacity:1; background:var(--pick-color); transform:scale(1.07); box-shadow:inset 0 0 0 2px rgba(0,0,0,0.2); }
+.model-pick:focus-visible { outline:3px solid var(--header-blue); outline-offset:2px; }
+@media (max-width:640px) {
+  .model-dial { max-width:280px; }
+  .model-pick { padding:8px 14px; font-size:0.78rem; }
+}
+
+/* ===== Context Chips ===== */
+.context-chip-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0.6rem; margin-top:0.6rem; }
+.context-chip {
+  display:flex; align-items:center; gap:0.55rem; padding:0.6rem 0.85rem; border-radius:12px;
+  background:#fff; border:1.5px solid var(--chip-color, rgba(0,0,0,0.08)); box-shadow:0 2px 6px rgba(0,0,0,0.03);
+  font-size:0.85rem; font-weight:600; color:#222;
+  transition:transform 0.15s var(--spring), box-shadow 0.2s, background 0.25s;
+}
+.context-chip:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,0.07); background:var(--chip-tint, rgba(0,0,0,0.03)); }
+.context-chip [data-lucide] { width:18px; height:18px; stroke-width:1.8; color:var(--chip-color, var(--header-blue)); flex-shrink:0; }
+
+/* ===== Context Fill Tank ===== */
+.context-fill-row { display:flex; gap:1.25rem; align-items:center; justify-content:center; margin:0.9rem auto; max-width:560px; }
+.context-tank-wrap { position:relative; flex:0 0 auto; width:110px; display:flex; flex-direction:column; align-items:center; }
+.context-tank-svg { width:100%; height:auto; display:block; }
+.context-tank-fill { transition:height 1.1s var(--ease-out), y 1.1s var(--ease-out); }
+.context-tank-mark {
+  position:absolute; top:50%; left:100%; transform:translateY(-50%); margin-left:0.5rem;
+  white-space:nowrap; font-size:0.72rem; font-weight:700; text-align:center; color:#7a2e56;
+  background:rgba(255,91,192,0.08); border:1px solid rgba(255,91,192,0.35); border-radius:8px; padding:0.3rem 0.5rem;
+}
+.context-cmd-list { flex:0 1 340px; display:flex; flex-direction:column; gap:0.6rem; min-width:0; }
+.context-cmd-list .step-card { padding:0.6rem 0.8rem; gap:0.6rem; }
+.context-cmd-list .step-card .step-type-icon { width:34px; height:34px; }
+.context-cmd-list .step-card .step-who { font-size:0.78rem; margin-bottom:0.15rem; }
+.context-cmd-list .step-card-body p { font-size:0.85rem; }
+@media (max-width:640px) {
+  .context-fill-row { flex-direction:column; align-items:center; }
+  .context-tank-wrap { width:90px; margin-bottom:1.75rem; }
+  .context-tank-mark { top:100%; left:50%; transform:translateX(-50%); margin-left:0; margin-top:0.4rem; }
+  .context-cmd-list { width:100%; max-width:340px; }
+}
+
+/* ===== Card Fan (hand of cards) ===== */
+.card-fan-wrap { display:flex; justify-content:center; margin:1.5rem 0 3rem; }
+.card-fan { position:relative; width:100%; max-width:600px; height:250px; }
+.fan-card {
+  position:absolute; top:10px; left:50%; width:180px; height:220px;
+  margin-left:-90px; padding:1.35rem 1.25rem; border-radius:18px;
+  display:flex; flex-direction:column; gap:0.55rem;
+  box-shadow:0 8px 22px rgba(0,0,0,0.14); border:1px solid rgba(0,0,0,0.06);
+  cursor:pointer; transition:transform 0.4s var(--spring), box-shadow 0.3s var(--ease-out);
+}
+.fan-card h4 { font-size:1.05rem; font-weight:800; line-height:1.3; }
+.fan-card p  { font-size:0.87rem; line-height:1.55; }
+.fan-card.c1 { background:var(--amber);     color:var(--black); transform:translateX(-220px) rotate(-10deg); z-index:1; }
+.fan-card.c2 { background:#f0e8e4; color:#2d2420; transform:translateX(-75px)  rotate(-3deg);  z-index:2; }
+.fan-card.c3 { background:var(--black);     color:var(--offwhite); transform:translateX(70px) rotate(4deg);   z-index:3; }
+.fan-card.c4 { background:var(--white);     color:var(--black); transform:translateX(215px) rotate(11deg); border:1px solid rgba(0,0,0,0.12); z-index:4; }
+.fan-card:hover, .fan-card:focus-visible { box-shadow:0 16px 36px rgba(0,0,0,0.22); z-index:10; }
+.fan-card.c1:hover, .fan-card.c1:focus-visible { transform:translateX(-110px) translateY(-30px) rotate(0deg) scale(1.16); }
+.fan-card.c2:hover, .fan-card.c2:focus-visible { transform:translateX(-35px)  translateY(-30px) rotate(0deg) scale(1.16); }
+.fan-card.c3:hover, .fan-card.c3:focus-visible { transform:translateX(35px)   translateY(-30px) rotate(0deg) scale(1.16); }
+.fan-card.c4:hover, .fan-card.c4:focus-visible { transform:translateX(110px)  translateY(-30px) rotate(0deg) scale(1.16); }
+@media (max-width:640px) {
+  .card-fan { height:auto; }
+  .fan-card { position:static; margin:0.6rem auto; transform:none !important; width:88%; max-width:320px; height:auto; min-height:140px; }
+  .fan-card:hover, .fan-card:focus-visible { transform:scale(1.03) !important; }
+}
+
+/* ===== Concept cards (הידעת) ===== */
+.concept-wrap { margin:1rem 0; display:flex; justify-content:center; }
+.concept-card { perspective:1000px; width:100%; max-width:440px; height:132px; cursor:pointer; margin:0 auto; }
+.concept-card-inner { position:relative; width:100%; height:100%; transition:transform 0.6s var(--ease-out); transform-style:preserve-3d; }
+.concept-card:hover .concept-card-inner, .concept-card:focus-visible .concept-card-inner, .concept-card.flipped .concept-card-inner { transform:rotateY(-180deg); }
+.concept-card:focus-visible { outline:3px solid var(--amber); outline-offset:4px; border-radius:16px; }
+.concept-front, .concept-back { position:absolute; inset:0; backface-visibility:hidden; border-radius:16px; padding:1.15rem 1.35rem; display:flex; flex-direction:column; justify-content:center; }
+.concept-front { background:rgba(255,214,238,0.42); border:1.5px solid var(--secondary); box-shadow:0 4px 20px rgba(0,0,0,0.08); align-items:center; text-align:center; }
+.concept-eyebrow { font-size:1.265rem; font-weight:800; letter-spacing:0.02em; color:var(--black); margin-bottom:0.5rem; }
+.eyebrow-letter { display:inline-block; opacity:0; animation:eyebrowType 2.4s ease-in-out infinite; }
+@keyframes eyebrowType { 0% { opacity:0; } 3% { opacity:1; } 70% { opacity:1; } 82% { opacity:0; } 100% { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .eyebrow-letter { animation:none; opacity:1; } }
+.concept-term { font-family:'Rubik',sans-serif; font-size:1.28rem; font-weight:800; color:var(--black); direction:ltr; text-align:center; }
+.concept-term.term-marker {
+  font-family:'Kalam',cursive; font-weight:700; font-size:1.4rem;
+  display:inline-block; transform:rotate(-1.5deg);
+  background:var(--strong-pink); color:#fff;
+  padding:2px 12px; border-radius:4px 14px 6px 12px;
+}
+.concept-hint { font-size:0.7rem; color:rgba(0,0,0,0.55); margin-top:0.6rem; }
+.concept-back { transform:rotateY(180deg); background:#fff; border:1.5px solid rgba(92,225,230,0.55); box-shadow:0 4px 16px rgba(0,0,0,0.08); font-size:0.86rem; line-height:1.6; color:#2d2420; overflow-y:auto; }
+
+/* ===== Screenshots, split row, mini carousel, lightbox ===== */
+.screenshot-frame { display:block; border-radius:16px; overflow:hidden; border:1px solid rgba(0,0,0,0.1); box-shadow:0 4px 20px rgba(0,0,0,0.08); margin:0.9rem 0 0.35rem; transition:transform 0.25s var(--spring), box-shadow 0.25s; }
+.screenshot-frame:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(0,0,0,0.14); }
+.screenshot-frame img { display:block; width:100%; height:auto; }
+.screenshot-caption { font-size:0.78rem; color:var(--gray); margin:0 0 1rem; display:flex; align-items:center; gap:6px; }
+.screenshot-caption [data-lucide] { width:13px; height:13px; color:var(--amber); flex-shrink:0; }
+.screenshot-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:0.9rem 0 0.35rem; }
+.screenshot-row .screenshot-frame { margin:0; }
+@media (max-width:640px) { .screenshot-row { grid-template-columns:1fr; } }
+
+.split-row { display:grid; grid-template-columns:1fr 1fr; gap:1.75rem; align-items:start; margin:0.5rem 0 1.25rem; }
+.split-row .plain-col p { font-size:1rem; color:#222; margin:0 0 0.6rem; }
+.split-row .plain-col p:last-child { margin-bottom:0; }
+.split-row .callout, .split-row .step-card { margin:0; height:100%; }
+@media (max-width:768px) { .split-row { grid-template-columns:1fr; gap:1rem; } }
+
+.mini-carousel { margin:0.9rem auto 0.5rem; max-width:456px; }
+.mini-carousel-track { position:relative; }
+.mini-carousel-slide { display:none; }
+.mini-carousel-slide.active { display:block; animation:carouselIn 0.35s var(--ease-out); }
+.mini-carousel-slide .screenshot-frame { margin-bottom:0.35rem; height:340px; display:flex; align-items:center; justify-content:center; background:var(--offwhite); }
+.mini-carousel-slide .screenshot-frame img { width:auto; max-width:100%; height:100%; object-fit:contain; }
+.screenshot-frame.zoomable { position:relative; cursor:zoom-in; }
+.zoom-btn {
+  position:absolute; bottom:10px; left:10px; width:34px; height:34px; border-radius:50%;
+  background:rgba(0,0,0,0.55); color:#fff; display:flex; align-items:center; justify-content:center;
+  border:none; cursor:pointer; transition:background 0.15s, transform 0.15s var(--spring); z-index:2;
+}
+.zoom-btn:hover { background:rgba(0,0,0,0.75); transform:scale(1.08); }
+.zoom-btn svg { width:18px; height:18px; }
+.lightbox-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:900; align-items:center; justify-content:center; padding:2rem; }
+.lightbox-overlay.open { display:flex; }
+.lightbox-overlay img { max-width:92vw; max-height:88vh; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+.lightbox-close {
+  position:absolute; top:20px; left:20px; width:44px; height:44px; border-radius:50%;
+  background:rgba(255,255,255,0.15); color:#fff; border:none; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:background 0.15s;
+}
+.lightbox-close:hover { background:rgba(255,255,255,0.28); }
+.point-arrow {
+  position:absolute !important; width:15% !important; height:auto !important; max-width:none !important;
+  z-index:3; pointer-events:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+  animation:arrowWiggle 1.6s ease-in-out infinite;
+}
+@keyframes arrowWiggle { 0%, 100% { transform:rotate(0deg) scale(1); } 50% { transform:rotate(-6deg) scale(1.06); } }
+.point-arrow[style*="scaleX(-1)"] { animation:arrowWiggleFlip 1.6s ease-in-out infinite; }
+@keyframes arrowWiggleFlip { 0%, 100% { transform:scaleX(-1) rotate(0deg) scale(1); } 50% { transform:scaleX(-1) rotate(-6deg) scale(1.06); } }
+@media (prefers-reduced-motion:reduce) { .point-arrow, .point-arrow[style*="scaleX(-1)"] { animation:none; } }
+@keyframes carouselIn { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
+.mini-carousel-nav { display:flex; align-items:center; justify-content:center; gap:1.1rem; margin-top:0.7rem; }
+.mini-carousel-btn { width:36px; height:36px; border-radius:50%; border:1.5px solid rgba(0,0,0,0.12); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background 0.15s, transform 0.15s var(--spring); color:var(--black); flex-shrink:0; }
+.mini-carousel-btn:hover:not(:disabled) { background:var(--offwhite); transform:scale(1.08); }
+.mini-carousel-btn:disabled { opacity:0.25; cursor:default; }
+.mini-carousel-btn [data-lucide], .mini-carousel-btn svg { width:16px; height:16px; }
+.mini-carousel-progress { font-size:0.8rem; font-weight:700; color:var(--gray); min-width:96px; text-align:center; }
+.mini-carousel-dots { display:flex; gap:6px; justify-content:center; margin-top:0.55rem; }
+.mini-carousel-dot { width:6px; height:6px; border-radius:50%; background:rgba(0,0,0,0.15); transition:background 0.2s, transform 0.2s var(--spring); }
+.mini-carousel-dot.active { background:var(--amber); transform:scale(1.4); }
+
+/* ===== Sub-agent Radar ===== */
+.radar-caption { text-align:center; font-size:0.85rem; font-weight:700; color:var(--gray); margin:0.4rem 0 0.6rem; }
+.radar-wrap { display:flex; flex-direction:column; align-items:center; margin:0.5rem 0 2rem; }
+.radar-stage { position:relative; width:280px; height:280px; margin:2.8rem auto 3.4rem; }
+.radar-screen {
+  position:absolute; inset:0; border-radius:50%; overflow:hidden;
+  background:radial-gradient(circle at 50% 40%, #22345f 0%, var(--header-blue) 70%, #0f1a38 100%);
+  box-shadow:0 10px 30px rgba(26,41,91,0.35), inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+.radar-rings { position:absolute; inset:0; background:repeating-radial-gradient(circle, rgba(92,225,230,0.22) 0 1px, transparent 1px 33.33%); }
+.radar-sweep { position:absolute; inset:0; background:conic-gradient(from 0deg, rgba(92,225,230,0.55), rgba(92,225,230,0) 32%); animation:radarSpin 6s linear infinite; }
+@keyframes radarSpin { to { transform:rotate(360deg); } }
+.radar-center {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:5;
+  width:78px; height:78px; border-radius:50%; overflow:hidden;
+  box-shadow:0 0 0 3px rgba(92,225,230,0.4), 0 0 22px 6px rgba(92,225,230,0.35);
+}
+.radar-center img { width:100%; height:100%; object-fit:cover; display:block; }
+.radar-tag { position:absolute; top:50%; left:50%; width:0; height:0; transform:rotate(var(--a)) translateY(-140px) rotate(calc(-1 * var(--a))); }
+.radar-tag-chip {
+  position:absolute; top:0; left:0; transform:translate(-50%,-50%); width:88px; padding:6px 7px;
+  border-radius:10px; text-align:center; font-size:0.66rem; font-weight:700; line-height:1.25;
+  color:var(--header-blue); background:#fff; border:1.5px solid rgba(92,225,230,0.5);
+  box-shadow:0 2px 6px rgba(0,0,0,0.08); cursor:default;
+  animation:radarPulse 6s linear infinite; animation-delay:var(--d);
+  transition:transform 0.2s var(--spring), box-shadow 0.2s;
+}
+.radar-tag-chip:hover, .radar-tag-chip:focus-visible { animation-play-state:paused; transform:translate(-50%,-50%) scale(1.08); box-shadow:0 6px 16px rgba(0,0,0,0.16); }
+@keyframes radarPulse {
+  0%   { transform:translate(-50%,-50%) scale(1.1); background:var(--amber); color:#000; border-color:var(--amber); box-shadow:0 0 16px 4px rgba(92,225,230,0.85); }
+  20%  { transform:translate(-50%,-50%) scale(1); background:#fff; color:var(--header-blue); border-color:rgba(92,225,230,0.5); box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+  100% { transform:translate(-50%,-50%) scale(1); background:#fff; color:var(--header-blue); border-color:rgba(92,225,230,0.5); box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+}
+@media (prefers-reduced-motion:reduce) { .radar-sweep { animation:none; } .radar-tag-chip { animation:none; } }
+@media (max-width:640px) {
+  .radar-stage { width:210px; height:210px; margin:2.4rem auto 3rem; }
+  .radar-tag { transform:rotate(var(--a)) translateY(-105px) rotate(calc(-1 * var(--a))); }
+  .radar-tag-chip { width:70px; font-size:0.6rem; padding:5px 5px; }
+  .radar-center { width:60px; height:60px; }
+}
+
+/* ===== Flip Cards ===== */
+.flip-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1.1rem; margin:0.75rem 0; }
+.flip-card { perspective:1000px; height:190px; cursor:pointer; }
+.flip-card-inner { position:relative; width:100%; height:100%; transition:transform 0.6s var(--ease-out); transform-style:preserve-3d; }
+.flip-card:hover .flip-card-inner, .flip-card.flipped .flip-card-inner { transform:rotateY(-180deg); }
+.flip-front, .flip-back {
+  position:absolute; inset:0; backface-visibility:hidden;
+  border-radius:16px; padding:1.3rem;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.flip-front {
+  background:#fff; border:1.5px solid rgba(92,225,230,0.55);
+  box-shadow:0 2px 10px rgba(0,0,0,0.04);
+}
+.flip-front .flip-icon {
+  width:34px; height:34px; margin-bottom:0.6rem;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M78,42 C78,58 64,70 48,70 C29,70 15,55 15,37 C15,21 28,9 45,10 C60,11 71,22 70,36 C69,48 59,56 49,55 C41,54 35,47 36,39' fill='none' stroke='%23E0729B' stroke-width='9' stroke-linecap='round'/%3E%3Cline x1='80' y1='12' x2='88' y2='4' stroke='%23E0729B' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='90' y1='28' x2='99' y2='22' stroke='%23E0729B' stroke-width='7' stroke-linecap='round'/%3E%3Cline x1='85' y1='44' x2='95' y2='40' stroke='%23E0729B' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-size:contain; background-position:right center;
+}
+.flip-front h4 { font-size:1.05rem; font-weight:700; margin-bottom:0.3rem; color:var(--black); }
+.flip-front p { font-size:0.85rem; color:#555; line-height:1.5; }
+.flip-back {
+  transform:rotateY(180deg); background:var(--black); color:#fff;
+  border:none; box-shadow:0 4px 20px rgba(0,0,0,0.18);
+  font-size:0.9rem; line-height:1.6;
+}
+.flip-card:nth-child(4n+2) .flip-back { background:var(--header-blue); color:#fff; }
+.flip-card:nth-child(4n+3) .flip-back { background:var(--strong-pink); color:var(--black); }
+.flip-card:nth-child(4n+4) .flip-back { background:var(--amber); color:var(--black); }
+.flip-hint { font-size:0.72rem; color:var(--gray); margin-top:auto; }
+
+/* ===== Settings Accordion ===== */
+.settings-accordion { display:flex; flex-direction:column; gap:0.6rem; margin-top:0.5rem; }
+.settings-item { border:1.5px solid rgba(0,0,0,0.1); border-radius:14px; background:#fff; overflow:hidden; transition:box-shadow 0.2s; }
+.settings-item.open { box-shadow:0 4px 16px rgba(0,0,0,0.06); }
+.settings-item-head {
+  display:flex; align-items:center; gap:0.7rem; padding:0.9rem 1.1rem;
+  cursor:pointer; user-select:none; background:none; border:none; width:100%;
+  font-family:'Heebo',sans-serif; text-align:right; color:var(--black);
+}
+.settings-item-head:hover { background:rgba(0,0,0,0.03); }
+.settings-icon {
+  width:34px; height:34px; border-radius:50%; background:var(--secondary);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.settings-icon [data-lucide] { width:17px; height:17px; stroke-width:1.8; }
+.settings-item-title { font-weight:700; font-size:0.98rem; flex:1; }
+.settings-chevron { width:18px; height:18px; color:var(--gray); flex-shrink:0; transition:transform 0.25s var(--ease-out); }
+.settings-item.open .settings-chevron { transform:rotate(180deg); }
+.settings-item-panel { max-height:0; overflow:hidden; transition:max-height 0.35s var(--ease-out); }
+.settings-item.open .settings-item-panel { max-height:1200px; }
+.settings-item-panel-inner { padding:0 1.1rem 1.1rem; border-top:1px solid rgba(0,0,0,0.06); }
+.settings-tab-sub { font-size:0.85rem; color:var(--gray); margin:0.85rem 0 0.9rem; }
+.settings-path-note { display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--gray); margin:0 0 0.7rem; }
+.settings-path-note .icon-sm { color:var(--amber); flex-shrink:0; }
+.settings-row { display:flex; align-items:flex-start; gap:0.65rem; padding:0.55rem 0; border-top:1px solid rgba(0,0,0,0.05); }
+.settings-row:first-of-type { border-top:none; }
+.settings-check {
+  width:20px; height:20px; border-radius:6px; background:var(--amber);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;
+}
+.settings-check svg { width:12px; height:12px; stroke:var(--black); stroke-width:3; fill:none; }
+.settings-row-body { flex:1; }
+.settings-row-title { font-weight:700; font-size:0.88rem; }
+.settings-row-desc { font-size:0.83rem; color:#555; margin-top:0.15rem; }
+
+/* ===== Callout & Code ===== */
+.callout { padding:0.9rem 1.1rem; border-radius:12px; margin:0.75rem 0; font-size:0.88rem; display:flex; gap:0.6rem; align-items:flex-start; }
+.callout [data-lucide] { flex-shrink:0; margin-top:2px; }
+.callout.warning { background:rgba(255,91,192,0.08); border:1px solid rgba(255,91,192,0.4); color:#7a2e56; }
+.callout.tip     { background:rgba(92,225,230,0.12); border:1px solid rgba(92,225,230,0.5); color:#1d5a5c; }
+.callout strong  { font-weight:700; }
+.callout ul { margin-top:6px; padding-right:16px; display:flex; flex-direction:column; gap:3px; }
+.callout-body { flex:1; }
+
+.ci {
+  font-family:'SFMono-Regular',Consolas,monospace; font-size:0.8rem;
+  background:#f0e8e4; padding:2px 7px; border-radius:5px;
+  color:#2d2420; direction:ltr; display:inline-block;
+}
+
+.quote-block { border-right:3px solid var(--amber); background:#fff; padding:0.8rem 1.1rem; border-radius:10px; font-style:italic; font-size:0.87rem; color:#333; margin:0.6rem 0; }
+
+/* ===== Directory Tree ===== */
+.tree {
+  direction:ltr; text-align:left; font-family:'SFMono-Regular',Consolas,monospace;
+  font-size:0.85rem; background:var(--offwhite); border:1px solid rgba(0,0,0,0.06);
+  padding:1rem 1.3rem; border-radius:12px; margin:0.75rem 0; line-height:1.8; color:#3a332c;
+}
+.tree .highlight { color:#5a6b1a; font-weight:700; }
+
+/* ===== Prompt Block (copyable Hebrew prompt) ===== */
+.prompt-block {
+  position:relative; background:#231d1a; color:#fbf6f1;
+  padding:1.2rem 1.3rem 1rem; border-radius:12px; margin:0.75rem 0 0.5rem;
+  font-size:0.87rem; line-height:1.85; direction:rtl; text-align:right;
+}
+.prompt-text { white-space:pre-wrap; display:block; }
+.prompt-copy-btn {
+  position:absolute; top:0.65rem; left:0.65rem;
+  display:flex; align-items:center; gap:5px;
+  background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.22); color:#fbf6f1;
+  border-radius:50px; padding:5px 13px; font-size:0.72rem; font-family:'Heebo',sans-serif;
+  cursor:pointer; transition:background 0.2s, transform 0.15s var(--spring);
+}
+.prompt-copy-btn [data-lucide] { width:13px; height:13px; }
+.prompt-copy-btn:hover { background:rgba(255,255,255,0.2); }
+.prompt-copy-btn.copied { background:var(--amber); color:var(--black); border-color:var(--amber); }
+.prompt-label { font-size:0.68rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--amber); margin:0.9rem 0 0.35rem; display:block; }
+
+/* ===== Reveal ===== */
+.reveal { opacity:0; transform:translateY(18px); transition:opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ===== Bottom Nav ===== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:200;
+  display:none; align-items:center; justify-content:space-between;
+  padding:0.9rem 2rem;
+  background:rgba(255,255,255,0.97);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid rgba(0,0,0,0.06);
+}
+.bottom-nav.visible { display:flex; }
+.nav-btn {
+  display:flex; align-items:center; gap:6px;
+  padding:10px 28px; border-radius:50px;
+  font-family:'Heebo',sans-serif; font-size:0.88rem; font-weight:600;
+  cursor:pointer; border:2px solid var(--black);
+  background:none; color:var(--black);
+  transition:transform 0.15s var(--spring), box-shadow 0.2s;
+}
+.nav-btn.primary { background:var(--amber); color:var(--black); border-color:var(--amber); }
+.nav-btn:hover   { box-shadow:0 4px 12px rgba(0,0,0,0.12); }
+.nav-btn:active  { transform:scale(0.97); }
+.nav-btn.hidden  { visibility:hidden; }
+
+/* ===== Checklist ===== */
+.checklist { display:flex; flex-direction:column; gap:0.45rem; margin:0.5rem 0; }
+.check-item {
+  display:flex; align-items:flex-start; gap:0.7rem;
+  padding:0.8rem 1rem; border:1px solid rgba(0,0,0,0.06); border-radius:12px;
+  cursor:pointer; transition:opacity 0.3s, background 0.15s;
+}
+.check-item:hover { background:var(--offwhite); }
+.check-item.checked { opacity:0.5; }
+.check-box {
+  width:22px; height:22px; border:2px solid rgba(0,0,0,0.14);
+  border-radius:6px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  transition:background 0.2s, border-color 0.2s; margin-top:2px;
+}
+.check-item.checked .check-box { background:var(--primary); border-color:var(--primary); }
+.check-box svg { width:14px; height:14px; stroke:#fff; stroke-width:3; fill:none; opacity:0; transition:opacity 0.2s; }
+.check-item.checked .check-box svg { opacity:1; }
+.check-content { font-size:0.91rem; color:#2d2420; }
+
+/* ===== Completion ===== */
+.completion {
+  position:relative; overflow:hidden;
+  display:none; min-height:100vh;
+  align-items:center; justify-content:flex-start;
+  text-align:center; padding:2rem;
+  padding-top:calc(var(--header-h) + 2rem);
+  background:#f2efe8;
+}
+.completion.visible { display:flex; flex-direction:column; }
+.completion-video { position:absolute; top:var(--header-h); left:50%; transform:translateX(-50%); height:calc(100% - var(--header-h)); width:auto; max-width:none; object-fit:contain; object-position:center center; z-index:0; }
+.completion-mascot { position:absolute; top:50%; transform:translateY(-50%); width:min(26vw, 340px); height:auto; z-index:1; }
+.completion-mascot.left  { left:2rem; }
+.completion-mascot.right { right:2rem; }
+.completion-content { position:relative; z-index:2; max-width:520px; }
+.completion-goodluck { font-size:clamp(2.1rem,5.5vw,3.2rem); font-weight:900; color:#fff; margin-top:1.25rem; }
+.completion-goodluck .wave-letter {
+  display:inline-block; opacity:0;
+  text-shadow:0 1px 0 rgba(0,0,0,0.55), 0 3px 6px rgba(0,0,0,0.5), 0 8px 20px rgba(0,0,0,0.4);
+  animation:waveIn 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+.completion-goodluck .wave-letter:nth-child(1) { animation-delay:0.05s; }
+.completion-goodluck .wave-letter:nth-child(2) { animation-delay:0.10s; }
+.completion-goodluck .wave-letter:nth-child(3) { animation-delay:0.15s; }
+.completion-goodluck .wave-letter:nth-child(4) { animation-delay:0.20s; }
+.completion-goodluck .wave-letter:nth-child(5) { animation-delay:0.25s; }
+.completion-goodluck .wave-letter:nth-child(6) { animation-delay:0.30s; }
+.completion-goodluck .wave-letter:nth-child(7) { animation-delay:0.35s; }
+@keyframes waveIn {
+  0%   { opacity:0; transform:translateY(26px) scale(0.7); }
+  55%  { opacity:1; transform:translateY(-10px) scale(1.08); }
+  80%  { transform:translateY(4px) scale(0.98); }
+  100% { opacity:1; transform:translateY(0) scale(1); }
+}
+.completion-actions { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.completion-btn {
+  display:flex; align-items:center; gap:7px;
+  padding:12px 30px; border-radius:50px;
+  font-family:'Heebo',sans-serif; font-size:0.97rem; font-weight:600;
+  cursor:pointer; border:2px solid var(--black); text-decoration:none;
+  transition:transform 0.15s var(--spring), box-shadow 0.2s;
+}
+.completion-btn.primary   { background:var(--amber); color:var(--black); border-color:var(--amber); }
+.completion-btn.secondary { background:none; color:var(--primary); border-color:var(--primary); }
+.completion-btn:hover  { box-shadow:0 4px 16px rgba(0,0,0,0.12); transform:translateY(-1px); }
+
+/* ===== Responsive ===== */
+@media (max-width:768px) {
+  .main-content { padding:1.5rem 1rem 6rem; }
+  :root { --header-h:52px; }
+  .logo-bar-center { max-width:218px; }
+  .bottom-nav { padding:0.8rem 1.1rem; }
+  .menu-toggle { display:flex; }
+  .sidebar {
+    position:fixed; top:var(--header-h); left:auto; right:0; bottom:0; height:auto;
+    width:82vw; max-width:300px; z-index:400;
+    transform:translateX(100%); transition:transform 0.3s var(--ease-out);
+    box-shadow:-8px 0 28px rgba(0,0,0,0.14);
+  }
+  .sidebar.open { transform:translateX(0); }
+  .sidebar-backdrop.open { display:block; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="hero">
+  <div class="logo-bar">
+    <img class="logo-bar-center" src="assets/images/LogoBanner.svg" alt="Let's AI">
+  </div>
+  <video class="hero-video" autoplay muted loop playsinline preload="auto">
+    <source src="assets/videos/kling_intro.mp4" type="video/mp4">
+    <source src="kling_intro.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-side-fade left"></div>
+  <div class="hero-side-fade right"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i data-lucide="book-open" class="icon-sm"></i> לומדה אינטראקטיבית · איריס פלד · 2026</div>
+    <h1><span class="hero-title-eyebrow">Playbook</span><br><span class="hero-title-main">CLAUDE CODE</span></h1>
+    <p class="hero-subtitle">נעים להכיר</p>
+    <p>היכרות מעמיקה עם סביבת העבודה של Claude Code</p>
+    <div class="hero-btn-wrap"><button class="hero-btn" onclick="startTutorial()">בואו נתחיל ←</button></div>
+  </div>
+</section>
+
+<!-- ===================== APP ===================== -->
+<div class="app" id="app">
+  <div class="logo-bar app-logo-bar">
+    <img class="logo-bar-center" src="assets/images/LogoBanner.svg" alt="Let's AI">
+    <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()" aria-label="תפריט שלבים"><i data-lucide="menu"></i></button>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+  <div class="app-body">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-progress-track"><div class="side-progress-fill" id="sideProgressFill" style="width:0%"></div></div>
+      <div class="side-progress-label" id="sideProgressLabel">1 / 9 שלבים</div>
+
+      <div class="nav-group">
+        <div class="nav-group-label"><i data-lucide="book-open" class="icon-sm"></i> Claude Code נעים להכיר</div>
+        <div class="side-steps">
+          <button class="side-step active" style="--seg-color:#5CE1E6;" onclick="sideNav(1)"><span class="side-step-num">1</span><span>מהו Claude Code</span></button>
+          <button class="side-step" style="--seg-color:#64D2E4;" onclick="sideNav(2)"><span class="side-step-num">2</span><span>הגדרות</span></button>
+          <button class="side-step" style="--seg-color:#73C2E2;" onclick="sideNav(3)"><span class="side-step-num">3</span><span>דרגות הרשאה</span></button>
+          <button class="side-step" style="--seg-color:#8AA8E0;" onclick="sideNav(4)"><span class="side-step-num">4</span><span>בחירת מודל</span></button>
+          <button class="side-step" style="--seg-color:#9B8EDD;" onclick="sideNav(5)"><span class="side-step-num">5</span><span>חלון ההקשר</span></button>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label"><i data-lucide="sparkles" class="icon-sm"></i> Claude Code מרחיבים יכולות</div>
+        <div class="side-steps">
+          <button class="side-step" style="--seg-color:#AC7BD8;" onclick="sideNav(6)"><span class="side-step-num">6</span><span>MCP-Connectors</span></button>
+          <button class="side-step" style="--seg-color:#C468D2;" onclick="sideNav(7)"><span class="side-step-num">7</span><span>סקילים</span></button>
+          <button class="side-step" style="--seg-color:#E058CE;" onclick="sideNav(8)"><span class="side-step-num">8</span><span>פלאגינים</span></button>
+          <button class="side-step" style="--seg-color:#FF5BC0;" onclick="sideNav(9)"><span class="side-step-num">9</span><span>תת סוכנים</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="step-container">
+
+        <!-- ===== STEP 1 ===== -->
+        <div class="step active" id="step1">
+          <div class="step-header">
+            <span class="part-label">חלק ראשון · נעים להכיר</span><br>
+            <span class="step-number">נושא 1</span>
+            <h2 class="step-title">מהו <span class="hl-underline">Claude Code</span></h2>
+          </div>
+
+          <div class="reveal">
+            <div class="steps-list">
+              <div class="step-card info">
+                <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+                <div class="step-card-body">
+                  <div class="step-who">מה זה?</div>
+                  <p>Claude Code הוא סביבת עבודה סוכנית שמאפשרת לקלוד לעבוד ישירות עם תיקיית הפרויקט במחשב: לקרוא קבצים, ליצור ולערוך אותם, להריץ פקודות, לבדוק את התוצר ולבצע שינויים במספר קבצים כחלק מאותה משימה. לא מבקשים ממנו רק לכתוב קטע קוד בודד, אלא נותנים לו תיקיית עבודה, תוכנית, חומרים ועיצוב, והוא פועל בתוך הסביבה הזאת כדי לבנות תוצר שלם.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <div class="section-label"><i data-lucide="sparkles" class="icon-sm"></i> יכולות שהופכות אותו לסביבת עבודה חכמה</div>
+            <p class="step-desc">מעבר לשיחה הרגילה, Claude Code יודע לפעול כסוכן עצמאי, להפעיל מיומנויות קבועות (Skills), ולשלוח תת סוכנים (Sub agents) שמבצעים משימות נפרדות במרחב עבודה משלהם. השילוב הזה הוא מה שהופך אותו לסביבת עבודה חכמה, לא רק לכלי שעונה על שאלות.</p>
+
+            <div class="role-diagram">
+              <img src="assets/images/how claude works.png" alt="תרשים: אתם, קלוד עצמו, מיומנות, תת-סוכן" style="max-width:100%; height:auto; border-radius:14px;">
+            </div>
+            <p class="step-desc">בתמונה רואים את זה בפועל: אתם פונים לקלוד, והוא פועל בתוך חלון הקונטקסט הראשי שלו. משם הוא יכול להפעיל סוכן מומחה לתפקיד ממוקד, מיומנות קבועה למשימה מוכרת, או לשלוח תת סוכן שיעבוד לבד במרחב נפרד ויחזיר רק את התוצאה.</p>
+
+            <div class="steps-list">
+              <div class="step-card info">
+                <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+                <div class="step-card-body">
+                  <div class="step-who">קלוד עצמו, הסוכן הראשי</div>
+                  <p>זהו קלוד שאתם מדברים איתו ישירות. הוא מבין את הבקשה, חושב, מתכנן, מקבל החלטות ומנהל את העבודה בתוך השיחה הנוכחית. לפעמים נרצה להפעיל אותו כסוכן מומחה למשימה מסוימת, עם תפקיד, תהליך וכללים מוגדרים מראש.</p>
+                </div>
+              </div>
+              <div class="step-card claude">
+                <img class="step-type-icon" src="assets/images/קלוד עושה.svg" alt="קלוד עושה">
+                <div class="step-card-body">
+                  <div class="step-who">מיומנות, Skill</div>
+                  <p>מיומנות היא אוסף הוראות קבוע ושימושי לביצוע משימה מוגדרת. היא אינה עובדת או סוכן נוסף, אלא דרך פעולה שקלוד יכול להפעיל שוב ושוב כאשר הוא מזהה שהיא מתאימה למשימה. המיומנות מגדירה מה לבצע, באילו שלבים ובאיזה פורמט להחזיר את התוצאה. קלוד הוא עדיין זה שקורא את ההוראות, מפעיל שיקול דעת ומבצע אותן.</p>
+                </div>
+              </div>
+              <div class="step-card info">
+                <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+                <div class="step-card-body">
+                  <div class="step-who">תת סוכן, Sub agent</div>
+                  <p>תת סוכן הוא כמו עובד נוסף שקלוד שולח לבצע משימה נפרדת במרחב עבודה משלו. הוא אינו משתתף ישירות בשיחה הראשית, אלא מקבל מקלוד את המשימה ואת המידע הדרוש לביצועה. הוא עובד באופן עצמאי ומחזיר לקלוד את התוצאה. כך אפשר לבצע מחקר, בדיקה או ניתוח מורכב בלי להעמיס את כל שלבי העבודה על חלון הקונטקסט הראשי.</p>
+                </div>
+              </div>
+            </div>
+
+            <a class="lottie-link" href="https://code.claude.com/docs/en/agent-sdk/subagents" target="_blank" rel="noopener" aria-label="קריאה נוספת: Claude Docs, Subagents in the SDK">
+              <span class="lottie-icon" data-lottie-src="assets/images/wired-flat-478-computer-display-hover-angle.json"></span>
+              <span>פה תוכלו לקרוא על זה בהרחבה</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- ===== STEP 2 ===== -->
+        <div class="step" id="step2">
+          <div class="step-header">
+            <span class="step-number">נושא 2</span>
+            <h2 class="step-title"><span class="hl-underline">הגדרות</span> שכדאי להכיר</h2>
+          </div>
+
+          <div class="reveal">
+            <p class="settings-path-note"><i data-lucide="user-round" class="icon-sm"></i> חמש הכרטיסיות הבאות נמצאות תחת הפרופיל שלכם (בפינה הימנית התחתונה) ← <span class="ci">Settings</span>.</p>
+            <div class="settings-accordion">
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="settings"></i></div>
+                  <div class="settings-item-title">General</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">העדפות הכלליות שלכם – מה Claude צריך לדעת על איך אתם רוצים שיתנהג.</p>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Instructions for Claude</div>
+                        <div class="settings-row-desc">כתבו לו את ההעדפות שלכם. הנה דוגמה שלי – אפשר להעתיק ולערוך לעצמכם:</div>
+                      </div>
+                    </div>
+                    <div class="prompt-block">
+                      <button class="prompt-copy-btn" onclick="copyPrompt(this)"><i data-lucide="copy"></i><span>העתק</span></button>
+                      <span class="prompt-text">כשאתה עונה לי אל תשתמש אף פעם באימוג'ים ובמקף ארוך (—) em dash בתשובות שלך
+כשאין לך מספיק נתונים לביצוע משימה – שאל אותי שאלות
+תמיד תחשוב ביקורתית על הפרויקט ותן לי רעיונות יצירתיים לשיפור</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="lock"></i></div>
+                  <div class="settings-item-title">Privacy</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">פרטיות – מה משתפים ומה לא.</p>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Help improve Claude</div>
+                        <div class="settings-row-desc">כאן בוחרים אם השיחות שלכם ישמשו לאימון של המודל, או שהן נשארות פרטיות לחלוטין.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="clock"></i></div>
+                  <div class="settings-item-title">Usage</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">שימוש במכסה ובקרדיטים.</p>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Turn on usage credits</div>
+                        <div class="settings-row-desc">אם המכסה החודשית נגמרת, אפשר לאפשר המשך עבודה בתשלום נוסף לפי הצורך.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="plug"></i></div>
+                  <div class="settings-item-title">Capabilities</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">מה Claude יכול לעשות עבורכם.</p>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Memory</div>
+                        <div class="settings-row-desc">הזיכרון של Claude.ai – מה הוא זוכר על השיחות שלכם. שימו לב: זה נפרד לגמרי מהזיכרון של Claude Code, שמתנהל בדרך אחרת.</div>
+                      </div>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Code execution and file creation</div>
+                        <div class="settings-row-desc">מאפשר ל-Claude להריץ קוד וליצור קבצים בפועל במחשב, לא רק להציע אותם.</div>
+                      </div>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Allow network egress</div>
+                        <div class="settings-row-desc">נותן גישה לאינטרנט בזמן העבודה – הורדות, התקנות וקריאה לשרתים חיצוניים.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="code-2"></i></div>
+                  <div class="settings-item-title">Claude Code</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">הגדרות ספציפיות לעבודה עם Claude Code.</p>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Allow bypass permissions mode</div>
+                        <div class="settings-row-desc">מאפשר למצב "עבודה ללא הרשאות" להיות פעיל. מומלץ להשתמש בזה בזהירות ובמודעות.</div>
+                      </div>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Draw attention on notifications</div>
+                        <div class="settings-row-desc">קלוד ידגיש לכם כשהוא צריך תשומת לב, גם כשחלון הטאב לא פעיל.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="reveal">
+            <p class="settings-path-note"><i data-lucide="user-round" class="icon-sm"></i> לכרטיסייה האחרונה יש להמשיך צעד נוסף: הפרופיל שלכם ← <span class="ci">Settings</span> ← גוללים למטה עד <span class="ci">Desktop app – Computer use</span>.</p>
+            <div class="settings-accordion">
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="globe"></i></div>
+                  <div class="settings-item-title">Computer</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">כאן קובעים איך Claude Code מתנהג כלפי המחשב שלכם עצמו, מעבר לשיחה – האם הוא יכול להשאיר אותו ער ולפעול בדפדפן בשמכם.</p>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Keep computer awake</div>
+                        <div class="settings-row-desc">כל עוד קלוד פעיל, המחשב לא ייכנס למצב שינה – שימושי במשימות ארוכות.</div>
+                      </div>
+                    </div>
+                    <div class="settings-row">
+                      <div class="settings-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                      <div class="settings-row-body">
+                        <div class="settings-row-title">Enable computer use</div>
+                        <div class="settings-row-desc">מאפשר לקלוד לבצע פעולות בדפדפן בעצמו – קליקים, מילוי טפסים וגלילה, לא רק לצפות.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 3 ===== -->
+        <div class="step" id="step3">
+          <div class="step-header">
+            <span class="step-number">נושא 3</span>
+            <h2 class="step-title">דרגות <span class="hl-underline">הרשאה</span></h2>
+            <p class="step-desc">מצב ההרשאות קובע כמה עצמאות תהיה לקלוד בזמן העבודה.</p>
+          </div>
+
+          <div class="reveal">
+            <div class="risk-gauge-wrap">
+              <p class="settings-path-note"><i data-lucide="mouse-pointer-click" class="icon-sm"></i> לחצו על כל מלבן כדי לקרוא מתי להשתמש בו</p>
+              <div class="risk-gauge" role="tablist" aria-label="דרגות הרשאה, מהבטוחה ביותר למסוכנת ביותר">
+                <button class="risk-segment active" type="button" style="--seg-color:#5CE1E6;" onclick="selectRiskLevel(0,this)" role="tab" aria-selected="true">
+                  <span class="risk-icon"><i data-lucide="list-ordered" class="icon-sm"></i></span>
+                  <span class="risk-label">Plan</span>
+                  <i data-lucide="chevron-down" class="risk-chevron"></i>
+                </button>
+                <button class="risk-segment" type="button" style="--seg-color:#749FE3;" onclick="selectRiskLevel(1,this)" role="tab" aria-selected="false">
+                  <span class="risk-icon"><i data-lucide="hand" class="icon-sm"></i></span>
+                  <span class="risk-label">Manual</span>
+                  <i data-lucide="chevron-down" class="risk-chevron"></i>
+                </button>
+                <button class="risk-segment" type="button" style="--seg-color:#8B5CE0;" onclick="selectRiskLevel(2,this)" role="tab" aria-selected="false">
+                  <span class="risk-icon"><i data-lucide="check-circle" class="icon-sm"></i></span>
+                  <span class="risk-label">Accept Edits</span>
+                  <i data-lucide="chevron-down" class="risk-chevron"></i>
+                </button>
+                <button class="risk-segment" type="button" style="--seg-color:#C55CD0;" onclick="selectRiskLevel(3,this)" role="tab" aria-selected="false">
+                  <span class="risk-icon"><i data-lucide="cpu" class="icon-sm"></i></span>
+                  <span class="risk-label">Auto</span>
+                  <i data-lucide="chevron-down" class="risk-chevron"></i>
+                </button>
+                <button class="risk-segment" type="button" style="--seg-color:#FF5BC0;" onclick="selectRiskLevel(4,this)" role="tab" aria-selected="false">
+                  <span class="risk-icon"><i data-lucide="unlock" class="icon-sm"></i></span>
+                  <span class="risk-label">Bypass Permissions</span>
+                  <i data-lucide="chevron-down" class="risk-chevron"></i>
+                </button>
+              </div>
+
+              <div class="risk-arrow-row">
+                <span class="risk-arrow-tag safe">הכי בטוח</span>
+                <svg class="risk-arrow-svg" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="riskGrad" gradientUnits="userSpaceOnUse" x1="392" y1="10" x2="18" y2="10">
+                      <stop offset="0%" stop-color="#5CE1E6"/>
+                      <stop offset="50%" stop-color="#8B5CE0"/>
+                      <stop offset="100%" stop-color="#FF5BC0"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="392" y1="10" x2="18" y2="10" stroke="url(#riskGrad)" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M18,10 L30,3 L30,17 Z" fill="#FF5BC0"/>
+                </svg>
+                <span class="risk-arrow-tag danger">הכי מסוכן</span>
+              </div>
+
+              <div class="risk-detail" id="riskDetail">
+                <div class="risk-detail-title" id="riskDetailTitle">Plan</div>
+                <p id="riskDetailBody">קלוד קורא את הפרויקט ומציע תוכנית, אך אינו משנה קבצים עד לקבלת אישור. מצב זה מתאים לפני שינוי משמעותי או כאשר רוצים לבדוק תחילה מה קלוד מתכנן לעשות.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <div class="callout warning">
+              <i data-lucide="triangle-alert" class="icon-sm"></i>
+              <div class="callout-body"><strong>שימו לב:</strong> אפשר לעבור בין המצבים במהלך השיחה. בממשק הנוכחי מצב ברירת המחדל נקרא Manual, ולצדו קיימים Plan, Accept Edits ומצבים נוספים בהתאם להגדרות החשבון.</div>
+            </div>
+            <div class="callout tip">
+              <i data-lucide="lightbulb" class="icon-sm"></i>
+              <div class="callout-body">
+                <strong>ההמלצה לעבודה בסדנה:</strong>
+                <ul>
+                  <li>התחילו ב-Manual.</li>
+                  <li>השתמשו ב-Plan לפני שינוי משמעותי או כאשר אינכם בטוחים מה קלוד עומד לעשות.</li>
+                  <li>אפשר לעבור ל-Accept Edits כאשר התוכנית ברורה ואתם רוצים לאפשר בנייה רציפה יותר.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 4 ===== -->
+        <div class="step" id="step4">
+          <div class="step-header">
+            <span class="step-number">נושא 4</span>
+            <h2 class="step-title">בחירת <span class="hl-underline">המודל</span></h2>
+            <p class="step-desc">לא כל משימה דורשת את המודל החזק ביותר.</p>
+          </div>
+
+          <div class="reveal">
+            <div class="model-gauge-wrap">
+              <p class="settings-path-note"><i data-lucide="mouse-pointer-click" class="icon-sm"></i> לחצו על מודל כדי לראות מתי הוא מתאים</p>
+              <div class="model-dial">
+                <svg class="model-dial-svg" viewBox="0 0 300 170" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="modelGrad" gradientUnits="userSpaceOnUse" x1="280" y1="150" x2="20" y2="150">
+                      <stop offset="0%" stop-color="#5CE1E6"/>
+                      <stop offset="33%" stop-color="#749FE3"/>
+                      <stop offset="66%" stop-color="#8B5CE0"/>
+                      <stop offset="100%" stop-color="#FF5BC0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M20,150 A130,130 0 0,1 280,150" fill="none" stroke="url(#modelGrad)" stroke-width="18" stroke-linecap="round"/>
+                  <g class="model-needle" id="modelNeedle" style="transform:rotate(90deg);">
+                    <path d="M150,33 L156,95 L152,148 L148,148 L144,95 Z" fill="#000"/>
+                    <path d="M150,152 L154,163 L150,178 L146,163 Z" fill="#000"/>
+                    <circle cx="150" cy="150" r="7" fill="#000"/>
+                    <circle cx="150" cy="150" r="3" fill="#fff"/>
+                  </g>
+                </svg>
+                <div class="model-dial-ends">
+                  <span class="model-end-tag fast"><i data-lucide="zap" class="icon-sm"></i> מהיר וקל</span>
+                  <span class="model-end-tag power"><i data-lucide="brain" class="icon-sm"></i> חזק ומורכב</span>
+                </div>
+              </div>
+              <div class="model-picker" role="tablist" aria-label="בחירת מודל, מהמהיר והקל ביותר לחזק והמורכב ביותר">
+                <button class="model-pick active" type="button" style="--pick-color:#5CE1E6;" onclick="selectModel(0,this)" role="tab" aria-selected="true">Haiku</button>
+                <button class="model-pick" type="button" style="--pick-color:#749FE3;" onclick="selectModel(1,this)" role="tab" aria-selected="false">Sonnet</button>
+                <button class="model-pick" type="button" style="--pick-color:#8B5CE0;" onclick="selectModel(2,this)" role="tab" aria-selected="false">Opus</button>
+                <button class="model-pick" type="button" style="--pick-color:#FF5BC0;" onclick="selectModel(3,this)" role="tab" aria-selected="false">Fable</button>
+              </div>
+              <div class="risk-detail" id="modelDetail" style="--detail-color:#5CE1E6;">
+                <div class="risk-detail-title" id="modelDetailTitle">Haiku</div>
+                <p id="modelDetailBody">מתאים למשימות קצרות, פשוטות ומהירות.</p>
+              </div>
+            </div>
+            <div class="callout tip">
+              <i data-lucide="lightbulb" class="icon-sm"></i>
+              <div class="callout-body"><strong>ההמלצה הרותחת:</strong> להישאר ב-Sonnet ולהפעיל מצב חשיבה מעמיקה (high thinking) — זה מספיק לרוב המשימות. רק אם זה עדיין לא מספיק, אז לעלות למודל חזק יותר. שווה לדעת: ככל שהמודל חזק יותר, כך הוא "מבזבז" יותר טוקנים.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 5 ===== -->
+        <div class="step" id="step5">
+          <div class="step-header">
+            <span class="step-number">נושא 5</span>
+            <h2 class="step-title">חלון <span class="hl-underline">ההקשר</span></h2>
+            <p class="step-desc">חלון ההקשר הוא כל המידע שקלוד מחזיק בזמן השיחה הנוכחית.</p>
+          </div>
+
+          <div class="reveal">
+            <div class="step-card info">
+              <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+              <div class="step-card-body">
+                <div class="step-who">מה נכלל בחלון ההקשר</div>
+                <div class="context-chip-grid">
+                  <div class="context-chip" style="--chip-color:#5CE1E6; --chip-tint:rgba(92,225,230,0.15);"><i data-lucide="message-circle"></i><span>השיחה שלנו</span></div>
+                  <div class="context-chip" style="--chip-color:#749FE3; --chip-tint:rgba(116,159,227,0.15);"><i data-lucide="file-text"></i><span>קבצים שקלוד קרא</span></div>
+                  <div class="context-chip" style="--chip-color:#8B5CE0; --chip-tint:rgba(139,92,224,0.15);"><i data-lucide="send"></i><span>תשובות ופלטים שנוצרו</span></div>
+                  <div class="context-chip" style="--chip-color:#FF5BC0; --chip-tint:rgba(255,91,192,0.12);"><i data-lucide="terminal"></i><span>תוצאות פקודות</span></div>
+                  <div class="context-chip" style="--chip-color:#1a295b; --chip-tint:rgba(26,41,91,0.10);"><i data-lucide="file-cog"></i><span>קובצי CLAUDE.md</span></div>
+                  <div class="context-chip" style="--chip-color:#8E8B88; --chip-tint:rgba(142,139,136,0.14);"><i data-lucide="brain"></i><span>זיכרון אוטומטי</span></div>
+                  <div class="context-chip" style="--chip-color:#5CE1E6; --chip-tint:rgba(92,225,230,0.15);"><i data-lucide="wrench"></i><span>סקילים וכלים שנטענו</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="callout warning">
+              <i data-lucide="triangle-alert" class="icon-sm"></i>
+              <div class="callout-body">ככל שהשיחה מתארכת, החלון מתמלא. לכן חשוב לעבוד לפי תוכנית, לא להכניס לשיחה נושאים שאינם קשורים לפרויקט, ולא להוסיף תוך כדי הבנייה יכולות חדשות שלא תוכננו מראש.</div>
+            </div>
+            <div class="context-fill-row">
+              <div class="context-tank-wrap">
+                <svg class="context-tank-svg" viewBox="0 0 100 220" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="tankGrad" gradientUnits="userSpaceOnUse" x1="0" y1="210" x2="0" y2="10">
+                      <stop offset="0%" stop-color="#5CE1E6"/>
+                      <stop offset="50%" stop-color="#8B5CE0"/>
+                      <stop offset="100%" stop-color="#FF5BC0"/>
+                    </linearGradient>
+                    <clipPath id="tankClip"><rect x="10" y="10" width="80" height="200" rx="40"/></clipPath>
+                  </defs>
+                  <rect x="10" y="10" width="80" height="200" rx="40" fill="#fff"/>
+                  <g clip-path="url(#tankClip)">
+                    <rect class="context-tank-fill" id="tankFill" x="10" y="210" width="80" height="0" fill="url(#tankGrad)"/>
+                  </g>
+                  <line x1="4" y1="110" x2="96" y2="110" stroke="#7a2e56" stroke-width="2" stroke-dasharray="4 3"/>
+                  <rect x="10" y="10" width="80" height="200" rx="40" fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="2"/>
+                </svg>
+                <div class="context-tank-mark">ב-50% <span class="ci">/compact</span></div>
+              </div>
+              <div class="context-cmd-list">
+                <div class="step-card claude">
+                  <img class="step-type-icon" src="assets/images/קלוד עושה.svg" alt="קלוד עושה">
+                  <div class="step-card-body">
+                    <div class="step-who">פקודה שכדאי להכיר</div>
+                    <p><span class="ci">/context</span> — הפקודה מציגה מה תופס מקום בחלון ההקשר.</p>
+                  </div>
+                </div>
+                <div class="step-card claude">
+                  <img class="step-type-icon" src="assets/images/קלוד עושה.svg" alt="קלוד עושה">
+                  <div class="step-card-body">
+                    <div class="step-who">עוד פקודה שכדאי להכיר</div>
+                    <p><span class="ci">/compact</span> — הפקודה מסכמת את השיחה ומפנה מקום בחלון ההקשר להמשך עבודה.</p>
+                  </div>
+                </div>
+                <div class="step-card claude">
+                  <img class="step-type-icon" src="assets/images/קלוד עושה.svg" alt="קלוד עושה">
+                  <div class="step-card-body">
+                    <div class="step-who">עוד פקודה שכדאי להכיר</div>
+                    <p><span class="ci">/btw</span> — מתאימה לשאלה קצרה שאינה חלק ישיר מתהליך הבנייה, כשלא רוצים להעמיס אותה על השיחה המרכזית.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="step-card user">
+              <img class="step-type-icon" src="assets/images/אתם עושים איקון.svg" alt="אתם עושים">
+              <div class="step-card-body">
+                <div class="step-who">אפשרות נוספת</div>
+                <p>במקום <span class="ci">/compact</span>, אפשר גם לבקש מקלוד פרומפט סיכום ולפתוח איתו שיחה חדשה שממשיכה בדיוק מאותה נקודה:</p>
+              </div>
+            </div>
+            <div class="prompt-block">
+              <button class="prompt-copy-btn" onclick="copyPrompt(this)"><i data-lucide="copy"></i><span>העתק</span></button>
+              <span class="prompt-text">כתוב לי פרומפט המסכם את כל מה שעשינו כאן, כדי שאוכל לפתוח שיחה חדשה (new session) ולהמשיך ממש מאותה נקודה.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 6 ===== -->
+        <div class="step" id="step6">
+          <div class="step-header">
+            <span class="part-label">חלק שני · מרחיבים את היכולות</span><br>
+            <span class="step-number">נושא 1</span>
+            <h2 class="step-title"><span dir="ltr" style="display:inline-block">MCP-<span class="hl-underline">Connectors</span></span></h2>
+            <p class="step-desc">מנגנון שמאפשר לקלוד להתחבר לכלים ולמקורות מידע חיצוניים</p>
+          </div>
+
+          <div class="reveal">
+            <div class="step-card info">
+              <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+              <div class="step-card-body">
+                <div class="step-who">מה זה MCP</div>
+                <p>מאחורי הקיצור MCP (Model Context Protocol) עומד פרוטוקול שפותח לקלוד ערוץ תקשורת ישיר אל כלים שאינם חלק ממנו מלכתחילה — Google Drive, GitHub, Figma, Canva, מסדי נתונים, דפדפן ועוד.</p>
+                <p>חיבור ייעודי כזה בדרך כלל מדויק יותר משליטה כללית בדפדפן, כי הוא נותן לקלוד לפעול דרך הפעולות המובנות של אותו שירות במקום לדמות אותן מבחוץ.</p>
+              </div>
+            </div>
+
+            <div class="section-label"><i data-lucide="plug" class="icon-sm"></i> איך מחברים MCP</div>
+            <div class="step-card user">
+              <img class="step-type-icon" src="assets/images/אתם עושים איקון.svg" alt="אתם עושים">
+              <div class="step-card-body">
+                <div class="step-who">אתם</div>
+                <p>נכנסים לתפריט <span class="ci">Customize → Connectors → + → Browse connectors</span>.</p>
+                <p>בוחרים את הקונקטור (ה-MCP) הרצוי, ובוחרים ב-<span class="ci">Add</span> כדי להתחבר.</p>
+                <p class="step-note">מעכשיו הכלי זמין לקלוד.</p>
+              </div>
+            </div>
+
+            <div class="step-card info">
+              <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+              <div class="step-card-body"><p>בפרויקטים פשוטים בלי שירותים חיצוניים בדרך כלל לא תזדקקו ל-MCP מיד. תשתמשו בו כשתרצו לחבר את הפרויקט למערכות ולמקורות מידע נוספים.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 7 ===== -->
+        <div class="step" id="step7">
+          <div class="step-header">
+            <span class="step-number">נושא 2</span>
+            <h2 class="step-title"><span class="hl-underline">סקילים</span></h2>
+            <p class="step-desc">תהליך עבודה קבוע שקלוד יכול להפעיל שוב ושוב</p>
+          </div>
+
+          <div class="reveal">
+            <div class="section-label"><i data-lucide="help-circle" class="icon-sm"></i> מה זה סקיל</div>
+            <div class="step-card info">
+              <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+              <div class="step-card-body">
+                <p>סקיל הוא תהליך עבודה קבוע שקלוד יכול להפעיל שוב ושוב. במקום להסביר בכל שיחה מחדש כיצד לבצע משימה חוזרת, יוצרים סקיל שנשמר בתוך תיקייה שבמרכזה קובץ <span class="ci">SKILL.md</span>.</p>
+                <p>דוגמאות לסקילים:</p>
+                <ul class="content-list"><li>כתיבת הצעת מחיר.</li><li>יצירת דשבורד ספציפי.</li><li>כתיבת דו"ח מותאם אישית.</li><li>בניית לומדה.</li><li>אריזת שיחה ושמירה לזיכרון.</li></ul>
+              </div>
+            </div>
+            <div class="quote-block">דמיינו שאתם קולטים עובד חדש. בלי סקיל — אתם מסבירים לו מחדש בכל בוקר איך לעבוד, מה הסגנון, מה חשוב ומה לא. עם סקיל — הוא כבר קיבל את הנהלים בהתחלה, וזוכר אותם לתמיד. זה עובד לכל תחום: עיצוב, כתיבת תוכן, פיתוח, ניתוח נתונים ועוד.</div>
+
+            <div class="callout warning">
+              <i data-lucide="triangle-alert" class="icon-sm"></i>
+              <div class="callout-body"><strong>הבעיה:</strong> אם יש הרבה סקילים כאלה במחשב שלכם, קלוד לא יכול לקרוא את כולם בכל שיחה קטנה. זה כמו לפתוח כל בוקר את כל הספרים בספרייה, רק כדי לבדוק אם אתם צריכים אחד מהם. זה לוקח יותר מדי זמן ומקום.</div>
+            </div>
+
+            <div class="section-label"><i data-lucide="id-card" class="icon-sm"></i> מה בדיוק כתוב על "הכריכה"</div>
+            <div class="step-card claude">
+              <img class="step-type-icon" src="assets/images/קלוד עושה.svg" alt="קלוד עושה">
+              <div class="step-card-body">
+                <p>לכל סקיל יש קובץ בשם <span class="ci">SKILL.md</span>, ובראש הקובץ הזה יש רק שני דברים: <strong>name</strong>, השם הקצר של הסקיל, ו-<strong>description</strong>, משפט או שניים שמסבירים במה הוא עוסק ומתי כדאי להשתמש בו.</p>
+                <p>בתחילת כל שיחה קלוד קורא רק את השם ואת התיאור הקצר של כל הסקילים שיש לכם, בלי לפתוח אף קובץ במלואו. זה כמעט לא עולה כלום, לא זמן ולא מקום. רק כשמשהו בשיחה מתאים לתיאור, קלוד פותח את הקובץ המלא של אותו סקיל.</p>
+                <p class="step-note">קלוד לא מחפש מילים מדויקות בתיאור, כמו חיפוש בגוגל. הוא מבין את הכוונה, בדיוק כמו שאתם הייתם מבינים שמישהו שואל על צרפתית, גם אם הוא לא אמר את המילה מילון.</p>
+              </div>
+            </div>
+
+            <p class="step-desc">כך נראית הכותרת של כל סקיל:</p>
+            <img src="assets/images/skill-description.png" alt="דוגמה למבנה name ו-description של סקיל" style="max-width:100%; height:auto; border-radius:14px; margin:1rem 0;">
+
+            <div class="concept-wrap">
+              <div class="concept-card" tabindex="0" role="button" aria-label="הידעת: Progressive Disclosure, לחצו לגילוי הפירוש">
+                <div class="concept-card-inner">
+                  <div class="concept-front"><div class="concept-eyebrow"><span class="eyebrow-letter" style="animation-delay:0s">ה</span><span class="eyebrow-letter" style="animation-delay:0.09s">י</span><span class="eyebrow-letter" style="animation-delay:0.18s">ד</span><span class="eyebrow-letter" style="animation-delay:0.27s">ע</span><span class="eyebrow-letter" style="animation-delay:0.36s">ת</span><span class="eyebrow-letter" style="animation-delay:0.45s">?</span></div><div class="concept-term term-marker">Progressive Disclosure</div><div class="concept-hint">העבירו את העכבר לגילוי הפירוש ←</div></div>
+                  <div class="concept-back"><strong>חשיפה הדרגתית</strong> — חושפים לקלוד רק את מה שהוא צריך, בדיוק כשהוא צריך את זה, ולא רגע לפני.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout tip">
+              <i data-lucide="lightbulb" class="icon-sm"></i>
+              <div class="callout-body">ותדעו: ייתכן שתיתקלו במדריכים אחרים באינטרנט שמדברים על תיקייה בשם <span class="ci">commands</span>, שעושה משהו דומה. זו הייתה הדרך הישנה לעשות את אותו דבר. היום סקיל עושה את זה טוב יותר — גם נמצא אוטומטית וגם אפשר להפעיל אותו בהקלדה ידנית.</div>
+            </div>
+
+            <div class="lottie-link-group">
+              <a class="lottie-link" href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices" target="_blank" rel="noopener" aria-label="קריאה נוספת: Anthropic, Skill authoring best practices">
+                <span class="lottie-icon" data-lottie-src="assets/images/wired-flat-478-computer-display-hover-angle.json"></span>
+                <span>פה תוכלו לקרוא על זה בהרחבה</span>
+              </a>
+              <a class="lottie-link" href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener" aria-label="קריאה נוספת: Agent Skills overview">
+                <span class="lottie-icon" data-lottie-src="assets/images/wired-flat-478-computer-display-hover-angle.json"></span>
+                <span>פה תוכלו לקרוא על זה בהרחבה</span>
+              </a>
+            </div>
+
+            <div class="section-label" style="margin-top:2rem;"><i data-lucide="star" class="icon-sm"></i> למה להשתמש בסקילים</div>
+            <div class="card-fan-wrap">
+              <div class="card-fan">
+                <div class="fan-card c1" tabindex="0">
+                  <h4>חיסכון בזמן</h4>
+                  <p>קלוד זוכר את תהליך העבודה שלכם, ההעדפות, הסטנדרטים, הכללים. אתם חוסכים דקות של הסברים בכל שיחה.</p>
+                </div>
+                <div class="fan-card c2" tabindex="0">
+                  <h4>עקביות</h4>
+                  <p>כל הפלטים יוצאים באותו סגנון, בכל שיחה, בכל פרויקט. בלי הפתעות ובלי חוסר עקביות.</p>
+                </div>
+                <div class="fan-card c3" tabindex="0">
+                  <h4>מקצועיות</h4>
+                  <p>סקילים רבים נכתבו על ידי מומחים בתחומם, מעצבים, מפתחים, כותבי תוכן. אתם נהנים מהניסיון שלהם בלי לשלם על ייעוץ.</p>
+                </div>
+                <div class="fan-card c4" tabindex="0">
+                  <h4>שימוש חוזר</h4>
+                  <p>מתקינים פעם אחת, והסקיל זמין תמיד, בכל פרויקט ובכל שיחה. אין צורך לעשות שום דבר נוסף.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label"><i data-lucide="folder-open" class="icon-sm"></i> איפה סקילים נשמרים</div>
+            <div class="step-card info">
+              <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+              <div class="step-card-body"><p>סקילים נשמרים בתיקייה ספציפית במחשב שלכם. Claude Code קורא מתוכה אוטומטית בכל שיחה.</p><p class="step-note"><span class="ci">.claude/skills</span></p></div>
+            </div>
+
+            <div class="section-label"><i data-lucide="download" class="icon-sm"></i> מקור הסקיל — בונים או מתקינים</div>
+            <p class="step-desc">כל האפשרויות מתחילות מאותה נקודה בממשק — <span class="ci">Customize → Skills → +</span> — ומשם הדרך מתפצלת לפי מה שאתם צריכים.</p>
+
+            <div class="mini-carousel" data-carousel="skills-flow">
+              <div class="mini-carousel-track">
+                <div class="mini-carousel-slide active">
+                  <div class="screenshot-frame zoomable"><img src="assets/images/screenshots/1.png" alt="מסך הבית של קלוד, עם תפריט Customize בצד"><img class="point-arrow" src="assets/images/arrow.png" alt="" style="top:33%;left:6%;"><button class="zoom-btn" onclick="openLightbox(this)" aria-label="הגדילו את התמונה"><i data-lucide="search"></i></button></div>
+                  <div class="screenshot-caption"><i data-lucide="mouse-pointer-click"></i> מתחילים ממסך הבית של קלוד, ולוחצים על <span class="ci">Customize</span> בתפריט הצד.</div>
+                </div>
+                <div class="mini-carousel-slide">
+                  <div class="screenshot-frame zoomable"><img src="assets/images/screenshots/2.png" alt="פאנל הסקילים, נפתח דרך Customize → Skills"><img class="point-arrow" src="assets/images/arrow.png" alt="" style="top:74%;left:32%;"><button class="zoom-btn" onclick="openLightbox(this)" aria-label="הגדילו את התמונה"><i data-lucide="search"></i></button></div>
+                  <div class="screenshot-caption"><i data-lucide="mouse-pointer-click"></i> נפתח פאנל הסקילים. כאן נמצא כל סקיל שכבר מותקן, ומכאן מתחילה כל דרך להוסיף חדש.</div>
+                </div>
+                <div class="mini-carousel-slide">
+                  <div class="screenshot-frame zoomable"><img src="assets/images/screenshots/3.png" alt="תפריט Add עם שלוש האפשרויות: Create with Claude, Write skill instructions, Upload a skill"><img class="point-arrow" src="assets/images/arrow.png" alt="" style="top:23%;left:70%;transform:scaleX(-1);"><button class="zoom-btn" onclick="openLightbox(this)" aria-label="הגדילו את התמונה"><i data-lucide="search"></i></button></div>
+                  <div class="screenshot-caption"><i data-lucide="mouse-pointer-click"></i> לוחצים על <span class="ci">Add</span> ובוחרים באיזו דרך לבנות.</div>
+                </div>
+              </div>
+              <div class="mini-carousel-nav">
+                <button class="mini-carousel-btn" onclick="carouselNav('skills-flow',-1)" aria-label="הקודם" disabled><i data-lucide="chevron-right"></i></button>
+                <span class="mini-carousel-progress">שלב <span class="mini-carousel-current">1</span> מתוך <span class="mini-carousel-total">3</span></span>
+                <button class="mini-carousel-btn" onclick="carouselNav('skills-flow',1)" aria-label="הבא"><i data-lucide="chevron-left"></i></button>
+              </div>
+              <div class="mini-carousel-dots">
+                <span class="mini-carousel-dot active"></span><span class="mini-carousel-dot"></span><span class="mini-carousel-dot"></span>
+              </div>
+            </div>
+
+            <div class="settings-accordion">
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="sparkles"></i></div>
+                  <div class="settings-item-title">בונים סקיל לבד</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">בתפריט מופיעות שתי דרכי בנייה: אפשר לתת לקלוד לנהל איתכם ראיון קצר ולהרכיב את הסקיל בעצמו דרך <span class="ci">Create with Claude</span>, או לכתוב את קובץ ההוראות בעצמכם ידנית דרך <span class="ci">Write skill instructions</span>. כך זה נראה בפועל:</p>
+                    <div class="screenshot-row">
+                      <div>
+                        <div class="screenshot-frame zoomable"><img src="assets/images/screenshots/5.png" alt="פותחים שיחה חדשה ומבקשים מקלוד לבנות סקיל יחד איתכם"><button class="zoom-btn" onclick="openLightbox(this)" aria-label="הגדילו את התמונה"><i data-lucide="search"></i></button></div>
+                        <div class="screenshot-caption"><i data-lucide="sparkles"></i> Create with Claude: קלוד מראיין אתכם ובונה את הסקיל בעצמו.</div>
+                      </div>
+                      <div>
+                        <div class="screenshot-frame zoomable"><img src="assets/images/screenshots/4.png" alt="חלון Write skill instructions עם שדות שם, תיאור והוראות"><button class="zoom-btn" onclick="openLightbox(this)" aria-label="הגדילו את התמונה"><i data-lucide="search"></i></button></div>
+                        <div class="screenshot-caption"><i data-lucide="pencil"></i> Write skill instructions: ממלאים בעצמכם שם, תיאור והוראות.</div>
+                      </div>
+                    </div>
+                    <div class="callout tip">
+                      <i data-lucide="lightbulb" class="icon-sm"></i>
+                      <div class="callout-body">יש גם קיצור דרך נוח: ברגע שקלוד סיים לבצע עבורכם משהו שהצליח, פשוט מבקשים ממנו במילים פשוטות להפוך את זה לסקיל קבוע — והוא יודע לארוז את התהליך בעצמו.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="folder-open"></i></div>
+                  <div class="settings-item-title">מתקינים סקיל מוכן</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <div class="split-row">
+                      <div class="plain-col">
+                        <p class="settings-tab-sub">כשקובץ הסקיל כבר נמצא אצלכם במחשב — בין אם קיבלתם אותו או הורדתם אותו כ-ZIP — מעלים אותו ישירות דרך <span class="ci">Upload a skill</span>. זו גם הזדמנות טובה להציץ בתוכן לפני שמתקינים אותו בפועל.</p>
+                      </div>
+                      <div class="screenshot-frame zoomable"><img src="assets/images/screenshots/6.png" alt="חלון Upload skill עם אזור גרירה להעלאת קובץ הסקיל"><button class="zoom-btn" onclick="openLightbox(this)" aria-label="הגדילו את התמונה"><i data-lucide="search"></i></button></div>
+                    </div>
+                    <p class="settings-tab-sub">אם עוד לא הורדתם שום דבר — התפריט <span class="ci">Browse skills</span> מאפשר להתקין בלחיצה אחת סקילים רשמיים שכבר קיימים בתוך הממשק, בלי לצאת ממנו. זה עובד רק לסקילים שכבר מופיעים שם.</p>
+                    <p class="settings-tab-sub">יש גם אפשרות להביא סקיל מספרייה שאינה חלק מהממשק: כל סקיל כזה מגיע עם שורת פקודה קצרה משלו, שמעתיקים מדף הסקיל המקורי ומריצים אצלכם. בדרך כלל היא נראית בערך כך:</p>
+                    <div class="prompt-block">
+                      <button class="prompt-copy-btn" onclick="copyPrompt(this)"><i data-lucide="copy"></i><span>העתק</span></button>
+                      <span class="prompt-text">npx skills add owner/repo</span>
+                    </div>
+                    <div class="callout warning">
+                      <i data-lucide="triangle-alert" class="icon-sm"></i>
+                      <div class="callout-body">כלל בטיחות חשוב: מתקינים סקילים רק ממקורות שסומכים עליהם. מדובר בקובץ עם הוראות פעולה ממשיות, וקובץ עוין עלול להסתיר בתוכו פקודות מזיקות.</div>
+                    </div>
+                    <div class="callout tip">
+                      <i data-lucide="lightbulb" class="icon-sm"></i>
+                      <div class="callout-body">כדאי להכיר את <strong>skills.sh</strong> — אתר שמרכז מאגר ענק של סקילים לכל מיני סוכני בינה מלאכותית, לא רק קלוד. אפשר למצוא בו סקילים רשמיים של אנתרופיק וחברות כמו Vercel, וגם סקילים שנכתבו על ידי הקהילה בתחומי עיצוב ופיתוח.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label"><i data-lucide="upload" class="icon-sm"></i> שלב חובה — הפעלת הסקיל</div>
+            <div class="callout warning">
+              <i data-lucide="triangle-alert" class="icon-sm"></i>
+              <div class="callout-body">לשמור את הקובץ בתיקיית skills זה לא מספיק — צריך גם להפעיל את הסקיל דרך הממשק.</div>
+            </div>
+            <div class="checklist">
+              <div class="check-item" onclick="toggleCheckItem(this)">
+                <div class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                <div class="check-content">נכנסים לתפריט <span class="ci">Customize → Skills → +</span></div>
+              </div>
+              <div class="check-item" onclick="toggleCheckItem(this)">
+                <div class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                <div class="check-content">מעלים את קובץ ה-<span class="ci">.md</span> של הסקיל מתיקיית skills</div>
+              </div>
+              <div class="check-item" onclick="toggleCheckItem(this)">
+                <div class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                <div class="check-content">חוזרים על זה לכל סקיל — כל קובץ מועלה בנפרד</div>
+              </div>
+            </div>
+            <div class="callout tip">
+              <i data-lucide="lightbulb" class="icon-sm"></i>
+              <div class="callout-body">רק אחרי ההעלאה דרך <span class="ci">Customize → Skills → +</span> הסקיל באמת פעיל וקלוד ישתמש בו.</div>
+            </div>
+
+            <div class="section-label"><i data-lucide="search" class="icon-sm"></i> איך לדעת שזה עבד</div>
+            <div class="step-card claude">
+              <img class="step-type-icon" src="assets/images/קלוד עושה.svg" alt="קלוד עושה">
+              <div class="step-card-body"><div class="step-who">בדיקה</div><p>פותחים שיחה חדשה ב-Claude Code וכותבים את הסימן <span class="ci">/</span>. תיפתח רשימה של כל הסקילים המותקנים אצלכם.</p></div>
+            </div>
+
+            <div class="concept-wrap">
+              <div class="concept-card" tabindex="0" role="button" aria-label="הידעת: Opinionated, לחצו לגילוי הפירוש">
+                <div class="concept-card-inner">
+                  <div class="concept-front"><div class="concept-eyebrow"><span class="eyebrow-letter" style="animation-delay:0s">ה</span><span class="eyebrow-letter" style="animation-delay:0.09s">י</span><span class="eyebrow-letter" style="animation-delay:0.18s">ד</span><span class="eyebrow-letter" style="animation-delay:0.27s">ע</span><span class="eyebrow-letter" style="animation-delay:0.36s">ת</span><span class="eyebrow-letter" style="animation-delay:0.45s">?</span></div><div class="concept-term term-marker">Opinionated</div><div class="concept-hint">העבירו את העכבר לגילוי הפירוש ←</div></div>
+                  <div class="concept-back">"דעתנית" — כך מתארים גישה שתלויה בהחלטה אנושית ידנית (מה ראוי להיות סקיל), ולא בזיהוי אוטומטי של המערכת.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label" style="margin-top:2rem;"><i data-lucide="split" class="icon-sm"></i> סקיל לעומת סוכן</div>
+            <p class="step-desc">עכשיו, אחרי שהכרתם את הסקיל לעומקו, כדאי להבין גם מתי הוא לא מספיק. שימו לב: שניהם, מבחינה טכנית, אותו סוג קובץ בדיוק — <span class="ci">SKILL.md</span> בתוך תיקיית <span class="ci">.claude/skills</span> — אבל יש להם תפקיד שונה לגמרי:</p>
+
+            <div class="settings-accordion">
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon" style="background:var(--amber);"><i data-lucide="repeat"></i></div>
+                  <div class="settings-item-title">סקיל, Skill</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">סקיל תמיד עושה בדיוק את אותו דבר, כל פעם מחדש, בלי לחשוב ובלי להחליט כלום. הוא מתאים למשימה שחוזרת על עצמה באותה צורה בדיוק.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon" style="background:var(--secondary);"><i data-lucide="drama"></i></div>
+                  <div class="settings-item-title">סוכן, Agent</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">יש משימות שדורשות שיקול דעת: להחליט מה חשוב, להבין הקשר עדין, לשאול אתכם שאלות כשלא ברור. למשימות כאלה סקיל קבוע לא מספיק — צריך סוכן, כלומר קלוד עצמו לובש כובע ממוקד ומקבל מרחב פעולה רחב יותר משל סקיל רגיל.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="step-desc" style="margin-top:1rem;">עכשיו יש לכם את כל מה שצריך כדי להבין מה זה סקיל, מהרעיון הכללי ועד הפרטים הטכניים. בשלב הבא ממשיכים להרחיב את היכולות של קלוד עם פלאגינים.</p>
+          </div>
+        </div>
+
+        <!-- ===== STEP 8 ===== -->
+        <div class="step" id="step8">
+          <div class="step-header">
+            <span class="step-number">נושא 3</span>
+            <h2 class="step-title"><span class="hl-underline">פלאגינים</span></h2>
+            <p class="step-desc">חבילה שמאגדת יחד כמה הרחבות של קלוד, ומתקינים את כולן בפעולה אחת</p>
+          </div>
+
+          <div class="reveal">
+            <div class="section-label"><i data-lucide="puzzle" class="icon-sm"></i> מה זה פלאגין</div>
+            <div class="step-card info">
+              <img class="step-type-icon" src="assets/images/מוח ונורה איקון.svg" alt="קלוד מסביר">
+              <div class="step-card-body">
+                <p>פלאגין הוא חבילה שיכולה לכלול בתוכה כמה רכיבים יחד — סקילים, תת סוכנים, פקודות סלאש וחיבורי MCP — ולהתקין את כולם בבת אחת, במקום להוסיף כל רכיב בנפרד.</p>
+              </div>
+            </div>
+
+            <div class="section-label"><i data-lucide="star" class="icon-sm"></i> מתי כדאי להשתמש בפלאגין</div>
+            <div class="flip-grid">
+              <div class="flip-card">
+                <div class="flip-card-inner">
+                  <div class="flip-front"><div class="flip-icon"></div><h4>ערכת כלים שלמה</h4><span class="flip-hint">העבירו את העכבר ←</span></div>
+                  <div class="flip-back">כשצריך כמה יכולות שמתאימות יחד לתחום או לתפקיד מסוים — לא רק פעולה בודדת.</div>
+                </div>
+              </div>
+              <div class="flip-card">
+                <div class="flip-card-inner">
+                  <div class="flip-front"><div class="flip-icon"></div><h4>עבודה משותפת</h4><span class="flip-hint">העבירו את העכבר ←</span></div>
+                  <div class="flip-back">כשרוצים שכל הצוות יעבוד עם אותה מערכת כלים, בלי שכל אחד יגדיר את הרכיבים בנפרד.</div>
+                </div>
+              </div>
+              <div class="flip-card">
+                <div class="flip-card-inner">
+                  <div class="flip-front"><div class="flip-icon"></div><h4>עדכון מרוכז</h4><span class="flip-hint">העבירו את העכבר ←</span></div>
+                  <div class="flip-back">עדכון של הפלאגין מעדכן בבת אחת את כל הרכיבים שבתוכו, בלי לגעת בכל אחד לחוד.</div>
+                </div>
+              </div>
+              <div class="flip-card">
+                <div class="flip-card-inner">
+                  <div class="flip-front"><div class="flip-icon"></div><h4>התחלה מהירה</h4><span class="flip-hint">העבירו את העכבר ←</span></div>
+                  <div class="flip-back">מקבלים סביבת עבודה מוכנה לתחום שלם בפעולה אחת, במקום להרכיב אותה חלק אחר חלק.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label"><i data-lucide="download" class="icon-sm"></i> מקור הפלאגין — מוצאים או בונים</div>
+            <div class="settings-accordion">
+              <div class="settings-item open">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="true">
+                  <div class="settings-icon"><i data-lucide="search"></i></div>
+                  <div class="settings-item-title">מתקינים פלאגין קיים</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">מעלים לקלוד את תיקיית הפלאגין בצ'אט הרגיל ומבקשים ממנו להתקין אותה עבורכם. לבסוף, מוסיפים אותה בפועל דרך התפריט: <span class="ci">Customize → Plugin → Add</span>.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-item">
+                <button class="settings-item-head" onclick="toggleSettingsItem(this)" aria-expanded="false">
+                  <div class="settings-icon"><i data-lucide="hammer"></i></div>
+                  <div class="settings-item-title">בונים פלאגין בעצמכם</div>
+                  <i data-lucide="chevron-down" class="settings-chevron"></i>
+                </button>
+                <div class="settings-item-panel">
+                  <div class="settings-item-panel-inner">
+                    <p class="settings-tab-sub">אומרים לקלוד אילו יכולות תרצו לאגד תחת פלאגין אחד, והוא בונה את הפלאגין ומתקין אותו בשבילכם.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== STEP 9 ===== -->
+        <div class="step" id="step9">
+          <div class="step-header">
+            <span class="step-number">נושא 4</span>
+            <h2 class="step-title">תת <span class="hl-underline">סוכנים</span></h2>
+            <p class="step-desc">עובד נפרד שקלוד מפעיל לצורך משימה מוגדרת, בחלון הקשר משלו</p>
+          </div>
+
+          <div class="reveal">
+            <p class="step-desc">תת סוכן הוא עובד נפרד שקלוד מפעיל לצורך משימה מוגדרת. הוא עובד בחלון הקשר נפרד ומחזיר לשיחה הראשית רק את התוצאה — כך אפשר לבצע משימות גדולות בלי להעמיס על השיחה שבה בונים את הפרויקט.</p>
+
+            <div class="radar-wrap">
+              <p class="radar-caption">מתאים למשימות כמו:</p>
+              <div class="radar-stage">
+                <div class="radar-screen">
+                  <div class="radar-rings"></div>
+                  <div class="radar-sweep"></div>
+                </div>
+                <div class="radar-center"><img src="assets/images/sub-agent-portrait.png" alt="תת סוכן"></div>
+                <div class="radar-tag" style="--a:0deg; --d:0s;"><div class="radar-tag-chip">בדיקת הקוד ואיתור תקלות</div></div>
+                <div class="radar-tag" style="--a:60deg; --d:1s;"><div class="radar-tag-chip">בקרת איכות</div></div>
+                <div class="radar-tag" style="--a:120deg; --d:2s;"><div class="radar-tag-chip">בדיקת נגישות</div></div>
+                <div class="radar-tag" style="--a:180deg; --d:3s;"><div class="radar-tag-chip">מחקר ארוך</div></div>
+                <div class="radar-tag" style="--a:240deg; --d:4s;"><div class="radar-tag-chip">סקירת פרויקט גדול</div></div>
+                <div class="radar-tag" style="--a:300deg; --d:5s;"><div class="radar-tag-chip">השוואה בין כמה פתרונות</div></div>
+              </div>
+            </div>
+
+            <div class="callout tip">
+              <i data-lucide="lightbulb" class="icon-sm"></i>
+              <div class="callout-body"><strong>ההבדל בין סקיל לתת סוכן:</strong> סקיל הוא מתכון שמלמד כיצד לבצע תהליך. תת סוכן הוא עובד נפרד שמקבל משימה ומבצע אותה במרחב משלו.</div>
+            </div>
+            <div class="quote-block">"הפעל תת סוכן נפרד שיבדוק את הפרויקט, יאתר תקלות ובעיות שימושיות ויחזיר לשיחה הראשית רק את הממצאים וההמלצות."</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== BOTTOM NAV ===================== -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn hidden" id="prevBtn" onclick="prevStep()"><i data-lucide="arrow-right" class="icon-sm"></i> הקודם</button>
+  <button class="nav-btn primary" id="nextBtn" onclick="nextStep()">הבא <i data-lucide="arrow-left" class="icon-sm"></i></button>
+</nav>
+
+<!-- ===================== COMPLETION ===================== -->
+<section class="completion" id="completion">
+  <div class="logo-bar" style="position:fixed;top:0;left:0;right:0;z-index:500;">
+    <img class="logo-bar-center" src="assets/images/LogoBanner.svg" alt="Let's AI">
+  </div>
+  <video class="completion-video" muted playsinline preload="auto">
+    <source src="assets/videos/finalvideo.mp4" type="video/mp4">
+  </video>
+  <img class="completion-mascot left" src="assets/images/Claudecode.png" alt="">
+  <img class="completion-mascot right" src="assets/images/Claudecode.png" alt="">
+  <div class="completion-content">
+    <div class="completion-actions">
+      <button class="completion-btn secondary" onclick="restartTutorial()"><i data-lucide="rotate-ccw" class="icon-sm"></i> חזרה להתחלה</button>
+    </div>
+    <p class="completion-goodluck"><span class="wave-letter">ב</span><span class="wave-letter">ה</span><span class="wave-letter">צ</span><span class="wave-letter">ל</span><span class="wave-letter">ח</span><span class="wave-letter">ה</span><span class="wave-letter">!</span></p>
+  </div>
+</section>
+
+<div class="lightbox-overlay" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox(event)" aria-label="סגרו"><i data-lucide="x"></i></button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 9;
+
+/* ===== ניווט ===== */
+function goToStep(n) {
+  if (n < 1 || n > totalSteps) return;
+  currentStep = n;
+  updateStep(n);
+}
+function nextStep() {
+  if (currentStep < totalSteps) {
+    currentStep++;
+    updateStep(currentStep);
+  } else {
+    showCompletion();
+  }
+}
+function prevStep() {
+  if (currentStep > 1) { currentStep--; updateStep(currentStep); }
+}
+
+/* ===== updateStep ===== */
+function updateStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n)?.classList.add('active');
+
+  document.querySelectorAll('.side-step').forEach((btn, i) => {
+    btn.classList.remove('active','completed');
+    const num = btn.querySelector('.side-step-num');
+    if (i < n - 1) { btn.classList.add('completed'); num.innerHTML = '<i data-lucide="check"></i>'; }
+    else            { num.textContent = (i + 1); }
+    if (i === n - 1) btn.classList.add('active');
+  });
+
+  document.getElementById('sideProgressFill').style.width = (n / totalSteps * 100) + '%';
+  document.getElementById('sideProgressLabel').textContent = n + ' / ' + totalSteps + ' שלבים';
+
+  document.getElementById('prevBtn').classList.toggle('hidden', n === 1);
+  document.getElementById('nextBtn').innerHTML = n === totalSteps
+    ? 'סיום <i data-lucide="check" class="icon-sm"></i>'
+    : 'הבא <i data-lucide="arrow-left" class="icon-sm"></i>';
+
+  const activeNav = document.querySelectorAll('.side-step')[n-1];
+  if (activeNav) activeNav.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  window.scrollTo({top:0, behavior:'smooth'});
+  setTimeout(triggerReveal, 100);
+  setTimeout(() => lucide.createIcons(), 0);
+  if (n === 5) { setTimeout(startContextTankLoop, 400); } else { stopContextTankLoop(); }
+}
+
+/* ===== Context Fill Tank ===== */
+let contextTankInterval = null;
+function setContextTankLevel(pct) {
+  const fill = document.getElementById('tankFill');
+  if (!fill) return;
+  const h = 200 * pct;
+  fill.setAttribute('height', h);
+  fill.setAttribute('y', 210 - h);
+}
+function startContextTankLoop() {
+  if (!document.getElementById('tankFill')) return;
+  clearInterval(contextTankInterval);
+  let full = false;
+  setContextTankLevel(0.06);
+  setTimeout(() => { full = true; setContextTankLevel(0.88); }, 300);
+  contextTankInterval = setInterval(() => {
+    full = !full;
+    setContextTankLevel(full ? 0.88 : 0.06);
+  }, 3300);
+}
+function stopContextTankLoop() {
+  clearInterval(contextTankInterval);
+  contextTankInterval = null;
+}
+
+/* ===== Sidebar (mobile drawer) ===== */
+function sideNav(n) {
+  goToStep(n);
+  if (window.innerWidth <= 768) closeSidebar();
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarBackdrop').classList.toggle('open');
+}
+function toggleSettingsItem(btn) {
+  const item = btn.closest('.settings-item');
+  const open = item.classList.toggle('open');
+  btn.setAttribute('aria-expanded', open);
+}
+
+/* ===== Risk Gauge ===== */
+const RISK_LEVELS = [
+  { title:'Plan', text:'קלוד קורא את הפרויקט ומציע תוכנית, אך אינו משנה קבצים עד לקבלת אישור. מצב זה מתאים לפני שינוי משמעותי או כאשר רוצים לבדוק תחילה מה קלוד מתכנן לעשות.' },
+  { title:'Manual', text:'קלוד עובד במצב ידני ומבקש אישור כאשר פעולה דורשת הרשאה. זהו המצב הבטוח והברור ביותר בתחילת העבודה.' },
+  { title:'Accept Edits', text:'קלוד יכול לבצע שינויי קבצים בלי לעצור לאישור בכל עריכה, אך עדיין עשוי לבקש אישור לפעולות רגישות יותר.' },
+  { title:'Auto', text:'קלוד מקבל עצמאות רחבה יותר בביצוע פעולות ובהרצת פקודות. מצב זה מתאים למי שכבר מבין היטב את סביבת העבודה ואת הסיכונים.' },
+  { title:'Bypass Permissions', text:'קלוד פועל ללא בדיקות ההרשאה הרגילות. זהו המצב הפתוח והמסוכן ביותר — <strong>ולכן לא נשתמש בו בסדנה</strong>.' },
+];
+function selectRiskLevel(i, btn) {
+  document.querySelectorAll('.risk-segment').forEach(el => { el.classList.remove('active'); el.setAttribute('aria-selected','false'); });
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected','true');
+  const lvl = RISK_LEVELS[i];
+  const detail = document.getElementById('riskDetail');
+  detail.style.setProperty('--detail-color', btn.style.getPropertyValue('--seg-color'));
+  document.getElementById('riskDetailTitle').textContent = lvl.title;
+  document.getElementById('riskDetailBody').innerHTML = lvl.text;
+}
+/* ===== Model Speed Dial ===== */
+const MODEL_LEVELS = [
+  { title:'Haiku',  color:'#5CE1E6', angle:90,  text:'מתאים למשימות קצרות, פשוטות ומהירות.' },
+  { title:'Sonnet', color:'#749FE3', angle:30,  text:'הבחירה המאוזנת לרוב משימות הבנייה. <strong>זה יהיה המודל המרכזי שלנו בסדנה.</strong>' },
+  { title:'Opus',   color:'#8B5CE0', angle:-30, text:'מתאים לתכנון מורכב, פתרון בעיות קשות, איתור תקלות עמוק ושינויים רחבים בפרויקט.' },
+  { title:'Fable',  color:'#FF5BC0', angle:-90, text:'מתאים למשימות ארוכות ומורכבות שדורשות עבודה עצמאית לאורך זמן.' },
+];
+function selectModel(i, btn) {
+  document.querySelectorAll('.model-pick').forEach(el => { el.classList.remove('active'); el.setAttribute('aria-selected','false'); });
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected','true');
+  const lvl = MODEL_LEVELS[i];
+  document.getElementById('modelNeedle').style.transform = `rotate(${lvl.angle}deg)`;
+  const detail = document.getElementById('modelDetail');
+  detail.style.setProperty('--detail-color', lvl.color);
+  document.getElementById('modelDetailTitle').textContent = lvl.title;
+  document.getElementById('modelDetailBody').innerHTML = lvl.text;
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+}
+
+/* ===== Reveal ===== */
+function triggerReveal() {
+  const active = document.querySelector('.step.active');
+  if (!active) return;
+  active.querySelectorAll('.reveal').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), i * 130);
+  });
+}
+
+/* ===== Checklist ===== */
+function toggleCheckItem(item) {
+  item.classList.toggle('checked');
+}
+
+/* ===== Lightbox ===== */
+function openLightbox(btn) {
+  const img = btn.closest('.screenshot-frame').querySelector('img');
+  document.getElementById('lightboxImg').src = img.src;
+  document.getElementById('lightboxImg').alt = img.alt;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(e) {
+  if (e.target.id === 'lightbox' || e.target.closest('.lightbox-close')) {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+});
+
+/* ===== Mini Carousel ===== */
+function carouselNav(id, dir) {
+  const el = document.querySelector('[data-carousel="' + id + '"]');
+  if (!el) return;
+  const slides = [...el.querySelectorAll('.mini-carousel-slide')];
+  const dots = [...el.querySelectorAll('.mini-carousel-dot')];
+  const idx = slides.findIndex(s => s.classList.contains('active'));
+  const next = Math.max(0, Math.min(slides.length - 1, idx + dir));
+  if (next === idx) return;
+  slides[idx].classList.remove('active');
+  slides[next].classList.add('active');
+  dots[idx].classList.remove('active');
+  dots[next].classList.add('active');
+  el.querySelector('.mini-carousel-current').textContent = next + 1;
+  const btns = el.querySelectorAll('.mini-carousel-btn');
+  btns[0].disabled = next === 0;
+  btns[1].disabled = next === slides.length - 1;
+}
+
+/* ===== Copy prompt ===== */
+function copyPrompt(btn) {
+  const text = btn.closest('.prompt-block').querySelector('.prompt-text').innerText;
+  const done = () => {
+    const label = btn.querySelector('span');
+    const icon  = btn.querySelector('[data-lucide]');
+    btn.classList.add('copied');
+    icon.setAttribute('data-lucide','check');
+    label.textContent = 'הועתק!';
+    lucide.createIcons();
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      icon.setAttribute('data-lucide','copy');
+      label.textContent = 'העתק';
+      lucide.createIcons();
+    }, 1800);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+/* ===== Start / Completion ===== */
+function startTutorial() {
+  const hero = document.getElementById('hero');
+  hero.style.opacity = '0';
+  hero.style.transition = 'opacity 0.4s ease';
+  setTimeout(() => {
+    hero.style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    document.getElementById('bottomNav').classList.add('visible');
+    updateStep(1);
+    window.scrollTo(0,0);
+  }, 400);
+}
+function showCompletion() {
+  closeSidebar();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  document.getElementById('completion').classList.add('visible');
+  const completionVideo = document.querySelector('.completion-video');
+  completionVideo.currentTime = 0;
+  completionVideo.play();
+  lucide.createIcons();
+}
+function restartTutorial() {
+  document.getElementById('completion').classList.remove('visible');
+  document.querySelector('.completion-video').pause();
+  document.getElementById('app').style.display = 'flex';
+  const bottomNav = document.getElementById('bottomNav');
+  bottomNav.style.display = '';
+  bottomNav.classList.add('visible');
+  currentStep = 1;
+  updateStep(1);
+  document.querySelectorAll('.check-item').forEach(i => i.classList.remove('checked'));
+}
+
+window.addEventListener('load', () => {
+  document.querySelector('.hero').classList.add('animate');
+  setTimeout(() => {
+    const c = document.querySelector('.hero-content');
+    const h = document.querySelector('.hero').offsetHeight;
+    c.style.top = (h - c.offsetHeight - window.innerHeight * 0.03) + 'px';
+  }, 2000);
+  lucide.createIcons();
+});
+
+document.querySelectorAll('.lottie-icon[data-lottie-src]').forEach(el => {
+  const anim = lottie.loadAnimation({
+    container: el,
+    renderer: 'svg',
+    loop: true,
+    autoplay: false,
+    path: el.dataset.lottieSrc
+  });
+  const link = el.closest('.lottie-link');
+  link.addEventListener('mouseenter', () => anim.play());
+  link.addEventListener('mouseleave', () => anim.stop());
+});
+</script>
+</body>
+</html>
